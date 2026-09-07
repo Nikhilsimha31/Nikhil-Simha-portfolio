@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en" class="is-booting">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NIKHIL SIMHA — Software Quality Engineer · Test Automation · Data Systems</title>
+<meta name="description" content="Portfolio of Obulasetty Nikhil Simha — Software Quality Engineer Intern at Deloitte, Test Automation, SQL & APIs, Data Validation & Analysis.">
+<meta name="theme-color" content="#000000">
+
+<link rel="preload" href="public/fonts/anton-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="public/fonts/oswald-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="public/fonts/oswald-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="src/styles/app.css">
+<link rel="stylesheet" href="src/styles/universe.css">
+<link rel="stylesheet" href="src/styles/chrono.css">
+<link rel="stylesheet" href="src/styles/projects.css">
+<link rel="stylesheet" href="src/styles/finale.css">
+<link rel="stylesheet" href="src/styles/glitch.css">
+<link rel="stylesheet" href="src/styles/chatbot.css">
+</head>
+<body>
+
+<!-- the real heading, for search engines and screen readers; the visible
+     wordmark is drawn on the canvas so video can be clipped inside its letters -->
+<h1 class="sr-only">NIKHIL SIMHA — Software Quality Engineer, Test Automation, Data Systems. Welcome to my world.</h1>
+
+<div class="stage-wrap">
+  <canvas id="stage" aria-hidden="true"></canvas>
+
+  <!-- ------------------------------------------------------------------ -->
+  <div class="furniture" aria-hidden="true">
+    <p class="welcome" id="welcome">
+      <b class="welcome__dots">[SYS_INIT]</b>
+      <span class="welcome__text">WELCOME TO MY WORLD // NIKHIL SIMHA</span>
+      <b class="welcome__dots">[STATUS: 200_OK]</b>
+    </p>
+
+    <p class="chip chip--artist" id="chipArtist"><span>[SDET // NIKHIL SIMHA]</span></p>
+    <p class="chip chip--legend" id="chipLegend"><span>[DELOITTE SRT // AI AGENTIC]</span></p>
+
+    <div class="arrows arrows--l" id="arrowsL"></div>
+    <div class="arrows arrows--r" id="arrowsR"></div>
+    <!-- only the bottom-right grid remains: the top-left one sat under the
+         navigation and fought with it -->
+    <div class="grid-dots grid-dots--br" id="dotsBR"></div>
+  </div>
+
+  <!-- ------------------------------------------------------------------ -->
+  <div class="boot" id="boot">
+    <div class="boot__bar"><i id="bootFill"></i></div>
+    <button class="boot__enter" id="bootEnter" hidden>
+      <span>INITIALIZE // ENTER</span>
+    </button>
+  </div>
+
+  <noscript>
+    <div class="fallback">
+      <p>NIKHIL SIMHA</p>
+      <small>Software Quality & Test Automation Engineer</small>
+    </div>
+  </noscript>
+</div>
+
+<!-- ====================================================================== -->
+<!-- Persistent Global Cyber HUD Navigation Header -->
+<!-- ====================================================================== -->
+<header class="hdr" id="hdr">
+  <svg class="hdr__rule" id="hdrRule" aria-hidden="true" preserveAspectRatio="none">
+    <polyline id="hdrRulePath" fill="none" stroke="currentColor" stroke-width="1.25"
+              vector-effect="non-scaling-stroke"/>
+  </svg>
+
+  <a class="hdr__mark" href="#hero" aria-label="Nikhil Simha, home">
+    <span class="mark-word">NIKHIL SIMHA</span>
+  </a>
+
+  <span class="hdr__div" aria-hidden="true"></span>
+
+  <p class="hdr__roles">
+    <span>Quality Engineer</span><span>Test Automation</span><span>Data Systems</span>
+  </p>
+
+  <nav class="hdr__nav" aria-label="Primary">
+    <ul>
+      <li><a href="#hero" class="is-active" data-nav>Home</a></li>
+      <li><a href="#universe" data-nav>Universe</a></li>
+      <li><a href="#chrono" data-nav>Journey</a></li>
+      <li><a href="#gallery" data-nav>Projects</a></li>
+      <li><a href="#fin" data-nav>Contact</a></li>
+    </ul>
+  </nav>
+
+  <div class="hdr__meta">
+    <span class="hdr__metaLabel">Bengaluru, IN — MMXXVI</span>
+    <span class="hdr__pips" aria-hidden="true"><i></i><i></i><i></i></span>
+  </div>
+
+  <button class="hdr__burger" id="burger" aria-expanded="false" aria-controls="menu">
+    <span aria-hidden="true"></span><span aria-hidden="true"></span>
+    <span class="sr-only">Menu</span>
+  </button>
+</header>
+
+<!-- ------------------------------------------------------------------ -->
+<!-- Mobile Navigation Fullscreen Cyber Sheet -->
+<!-- ------------------------------------------------------------------ -->
+<nav class="menu" id="menu" aria-label="Primary, expanded" hidden>
+  <ul>
+    <li><a href="#hero" class="is-active" data-nav>Home</a></li>
+    <li><a href="#universe" data-nav>Universe</a></li>
+    <li><a href="#chrono" data-nav>Journey</a></li>
+    <li><a href="#gallery" data-nav>Projects</a></li>
+    <li><a href="#fin" data-nav>Contact</a></li>
+  </ul>
+  <p class="menu__tag">// WELCOME TO MY WORLD // NIKHIL SIMHA //</p>
+</nav>
+
+<main class="flow">
+  <!-- the hero above is position:fixed, so this reserves its scroll height -->
+  <div class="hero-spacer" id="hero" aria-hidden="true"></div>
+
+  <!-- ==================================================================== -->
+  <section class="universe" id="universe" aria-labelledby="uniTitle">
+    <canvas id="uniCanvas" class="universe__canvas" aria-hidden="true"></canvas>
+    
+    <header class="universe__title" id="uniTitle">
+      <p class="universe__over">NEURAL_GRID_MATRIX</p>
+      <h2 class="universe__name">The Cybernetic<br>Engineering Universe</h2>
+      <p class="universe__sub">Python · SQL · APIs · Docker · AI Agents · Microservices</p>
+    </header>
+
+    <div class="universe__grid" id="uniGrid">
+      <div class="uni-card">
+        <div class="uni-card__tag">MODULE_01 // AUTOMATION</div>
+        <h3 class="uni-card__title">Test &amp; Quality Engineering</h3>
+        <p class="uni-card__desc">PyTest, Selenium WebDriver, Playwright, Unit Testing &amp; Root Cause Analysis.</p>
+        <div class="uni-card__stats"><span>BENCHMARK: 99.8%</span><span>EDGE-CASES: 100%</span></div>
+      </div>
+      <div class="uni-card">
+        <div class="uni-card__tag">MODULE_02 // ARCHITECTURE</div>
+        <h3 class="uni-card__title">Data Systems &amp; APIs</h3>
+        <p class="uni-card__desc">PostgreSQL, MySQL, REST APIs, FastAPI, Flask, Multi-Stage ETL Pipelines.</p>
+        <div class="uni-card__stats"><span>INTEGRITY: 100%</span><span>LATENCY: &lt;15ms</span></div>
+      </div>
+      <div class="uni-card">
+        <div class="uni-card__tag">MODULE_03 // INTELLIGENCE</div>
+        <h3 class="uni-card__title">Agentic AI &amp; Analytics</h3>
+        <p class="uni-card__desc">GenAI Ticket Triage, Scikit-learn, Pandas, NumPy, Data Validation &amp; Streamlit.</p>
+        <div class="uni-card__stats"><span>TRIAGE REDUCTION: -85%</span><span>ACCURACY: 94.2%</span></div>
+      </div>
+      <div class="uni-card">
+        <div class="uni-card__tag">MODULE_04 // DEPLOYMENT</div>
+        <h3 class="uni-card__title">Cloud &amp; DevOps Ecosystem</h3>
+        <p class="uni-card__desc">Docker Containerization, Git, CI/CD, Postman, Linux, Agile SDLC.</p>
+        <div class="uni-card__stats"><span>UPTIME: 99.99%</span><span>CONTAINERS: PROD</span></div>
+      </div>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- Interactive Cybernetic Tech Stack Matrix                         -->
+    <!-- ================================================================ -->
+    <div class="tech-matrix" id="techMatrix">
+      <div class="tech-matrix__hdr">
+        <div class="tech-matrix__badges">
+          <span class="tech-matrix__pill">[SYS_STACK // V2.6]</span>
+          <span class="tech-matrix__pill tech-matrix__pill--status"><i class="tech-matrix__dot"></i> REPO_SYNCHRONIZED</span>
+          <span class="tech-matrix__pill">[TAXONOMY: VERIFIED]</span>
+        </div>
+        <h3 class="tech-matrix__title">TECHNICAL SKILLS &amp; ARCHITECTURE MATRIX</h3>
+        <p class="tech-matrix__sub">Production-grade competencies, frameworks, testing suites &amp; agentic pipelines</p>
+      </div>
+
+      <!-- Filter Controls -->
+      <div class="tech-matrix__filters" role="tablist" aria-label="Tech Stack Categories">
+        <button type="button" class="tech-filter is-active" data-filter="all" role="tab" aria-selected="true">
+          <span class="tech-filter__bracket">[</span>ALL<span class="tech-filter__bracket">]</span>
+        </button>
+        <button type="button" class="tech-filter" data-filter="languages" role="tab" aria-selected="false">
+          <span class="tech-filter__bracket">[</span>LANGUAGES<span class="tech-filter__bracket">]</span>
+        </button>
+        <button type="button" class="tech-filter" data-filter="ai" role="tab" aria-selected="false">
+          <span class="tech-filter__bracket">[</span>AI &amp; GENAI / RAG<span class="tech-filter__bracket">]</span>
+        </button>
+        <button type="button" class="tech-filter" data-filter="backend" role="tab" aria-selected="false">
+          <span class="tech-filter__bracket">[</span>BACKEND &amp; DATA<span class="tech-filter__bracket">]</span>
+        </button>
+        <button type="button" class="tech-filter" data-filter="testing" role="tab" aria-selected="false">
+          <span class="tech-filter__bracket">[</span>QA &amp; AUTOMATION<span class="tech-filter__bracket">]</span>
+        </button>
+        <button type="button" class="tech-filter" data-filter="devops" role="tab" aria-selected="false">
+          <span class="tech-filter__bracket">[</span>DEVOPS &amp; CLOUD<span class="tech-filter__bracket">]</span>
+        </button>
+      </div>
+
+      <!-- Skill Chips Grid -->
+      <div class="tech-matrix__grid" id="techGrid">
+        <!-- Languages -->
+        <div class="tech-chip" data-cat="languages">
+          <div class="tech-chip__top">
+            <span class="tech-chip__cat tech-chip__cat--lang">LANG</span>
+            <span class="tech-chip__lvl">CORE</span>
+          </div>
+          <div class="tech-chip__name">Python</div>
+          <div class="tech-chip__meta">Primary · Automation · ML · GenAI</div>
+        </div>
+        <div class="tech-chip" data-cat="languages">
+          <div class="tech-chip__top">
+            <span class="tech-chip__cat tech-chip__cat--lang">LANG</span>
+            <span class="tech-chip__lvl">ADVANCED</span>
+          </div>
+          <div class="tech-chip__name">SQL</div>
+          <div class="tech-chip__meta">PostgreSQL · MySQL · Complex Queries</div>
+        </div>
+        <div class="tech-chip" data-cat="languages">
+          <div class="tech-chip__top">
+            <span class="tech-chip__cat tech-chip__cat--lang">LANG</span>
+            <span class="tech-chip__lvl">PROFICIENT</span>
+          </div>
+          <div class="tech-chip__name">Java</div>
+          <div class="tech-chip__meta">OOP · DSA · Enterprise Logic</div>
+        </div>
+        <div class="tech-chip" data-cat="languages">
+          <div class="tech-chip__top">
+            <span class="tech-chip__cat tech-chip__cat--lang">LANG</span>
+            <span class="tech-chip__lvl">SYSTEMS</span>
+          </div>
+          <div class="tech-chip__name">C++ &amp; C</div>
+          <div class="tech-chip__meta">Data Structures · Low-Latency</div>
+        </div>
+        <div class="tech-chip" data-cat="languages">
+          <div class="tech-chip__top">
+            <span class="tech-chip__cat tech-chip__cat--lang">LANG</span>
+            <span class="tech-chip__lvl">MODERN</span>
+          </div>
+          <div class="tech-chip__name">JavaScript / HTML5</div>
+          <div class="tech-chip__meta">ES6+ · WebGL · Dynamic DOM</div>
+        </div>
+
+        <!-- AI & GenAI / RAG -->
+        <div class="tech-chip" data-cat="ai">
+          <div class="tech-chip__top">
+            <span class="tech-chip__cat tech-chip__cat--ai">AI / RAG</span>
+            <span class="tech-chip__lvl">PRODUCTION</span>
+          </div>
+          <div class="tech-chip__name">LangChain &amp; LangGraph</div>
+          <div class="tech-chip__meta">Agent Orchestration · StateGraph</div>
+        </div>
+        <div class="tech-chip" data-cat="ai">
+          <div class="tech-chip__top">
+            <span class="tech-chip__cat tech-chip__cat--ai">AI / RAG</span>
+            <span class="tech-chip__lvl">ARCHITECTURE</span>
+          </div>
+          <div class="tech-chip__name">RAG Pipelines</div>
+          <div class="tech-chip__meta">Retrieval Augmented · Hybrid Search</div>
+        </div>
+        <div class="tech-chip" data-cat="ai">
+          <div class="tech-chip__top">
+            <span class="tech-chip__cat tech-chip__cat--ai">AI / RAG</span>
+            <span class="tech-chip__lvl">DATABASE</span>
+          </div>
+          <div class="tech-chip__name">Vector DBs</div>
+          <div class="tech-chip__meta">FAISS · ChromaDB · Embeddings</div>
+        </div>
+        <div class="tech-chip" data-cat="ai">
+          <div class="tech-chip__top">
+            <span class="tech-chip__cat tech-chip__cat--ai">AI / RAG</span>
+            <span class="tech-chip__lvl">LLM ENGINE</span>
+          </div>
+          <div class="tech-chip__name">LLM APIs &amp; Prompt Eng</div>
+          <div class="tech-chip__meta">OpenAI · Claude · Gemini · DeepSeek</div>
+        </div>
+        <div class="tech-chip" data-cat="ai">
+          <div class="tech-chip__top">
+            <span class="tech-chip__cat tech-chip__cat--ai">AI / RAG</span>
+            <span class="tech-chip__lvl">ML CORE</span>
+          </div>
+          <div class="tech-chip__name">Scikit-learn &amp; ML</div>
+          <div class="tech-chip__meta">Classification · Regression · Evaluation</div>
+        </div>
+        <div class="tech-chip" data-cat="ai">
+          <div class="tech-chip__top">
+            <span class="tech-chip__cat tech-chip__cat--ai">AI / RAG</span>
+            <span class="tech-chip__lvl">DEEP LEARNING</span>
+          </div>
+          <div class="tech-chip__name">TensorFlow</div>
+          <div class="tech-chip__meta">Neural Networks · Predictive Models</div>
+        </div>
+
+        <!-- Backend & Data -->
+        <div class="tech-chip" data-cat="backend">
+          <div class="tech-chip__top">
+            <span class="tech-chip__cat tech-chip__cat--data">BACKEND</span>
+            <span class="tech-chip__lvl">ASYNC API</span>
+          </div>
+          <div class="tech-chip__name">FastAPI &amp; Flask</div>
+          <div class="tech-chip__meta">RESTful Endpoints · Microservices</div>
+        </div>
+        <div class="tech-chip" data-cat="backend">
+          <div class="tech-chip__top">
+            <span class="tech-chip__cat tech-chip__cat--data">BACKEND</span>
+            <span class="tech-chip__lvl">RELATIONAL</span>
+          </div>
+          <div class="tech-chip__name">PostgreSQL &amp; MySQL</div>
+          <div class="tech-chip__meta">Schema Optimization · Indexing · ACID</div>
+        </div>
+        <div class="tech-chip" data-cat="backend">
+          <div class="tech-chip__top">
+            <span class="tech-chip__cat tech-chip__cat--data">DATA</span>
+            <span class="tech-chip__lvl">DATA OPS</span>
+          </div>
+          <div class="tech-chip__name">Multi-Stage ETL</div>
+          <div class="tech-chip__meta">Extraction · Validation · Transformation</div>
+        </div>
+        <div class="tech-chip" data-cat="backend">
+          <div class="tech-chip__top">
+            <span class="tech-chip__cat tech-chip__cat--data">DATA</span>
+            <span class="tech-chip__lvl">ANALYSIS</span>
+          </div>
+          <div class="tech-chip__name">Pandas &amp; NumPy</div>
+          <div class="tech-chip__meta">Data Cleaning · Feature Engineering</div>
+        </div>
+        <div class="tech-chip" data-cat="backend">
+          <div class="tech-chip__top">
+            <span class="tech-chip__cat tech-chip__cat--data">DATA</span>
+            <span class="tech-chip__lvl">DASHBOARDS</span>
+          </div>
+          <div class="tech-chip__name">Streamlit</div>
+          <div class="tech-chip__meta">Rapid AI Apps · Telemetry UI</div>
+        </div>
+
+        <!-- Testing & QA -->
+        <div class="tech-chip" data-cat="testing">
+          <div class="tech-chip__top">
+            <span class="tech-chip__cat tech-chip__cat--qa">QA / TEST</span>
+            <span class="tech-chip__lvl">AUTOMATION</span>
+          </div>
+          <div class="tech-chip__name">PyTest Framework</div>
+          <div class="tech-chip__meta">Unit Testing · Fixtures · Mocking</div>
+        </div>
+        <div class="tech-chip" data-cat="testing">
+          <div class="tech-chip__top">
+            <span class="tech-chip__cat tech-chip__cat--qa">QA / TEST</span>
+            <span class="tech-chip__lvl">E2E WEB</span>
+          </div>
+          <div class="tech-chip__name">Selenium WebDriver</div>
+          <div class="tech-chip__meta">Cross-Browser · Page Object Model</div>
+        </div>
+        <div class="tech-chip" data-cat="testing">
+          <div class="tech-chip__top">
+            <span class="tech-chip__cat tech-chip__cat--qa">QA / TEST</span>
+            <span class="tech-chip__lvl">HEADLESS</span>
+          </div>
+          <div class="tech-chip__name">Playwright</div>
+          <div class="tech-chip__meta">Asynchronous Testing · Fast Execution</div>
+        </div>
+        <div class="tech-chip" data-cat="testing">
+          <div class="tech-chip__top">
+            <span class="tech-chip__cat tech-chip__cat--qa">QA / TEST</span>
+            <span class="tech-chip__lvl">API QA</span>
+          </div>
+          <div class="tech-chip__name">Postman &amp; API Tests</div>
+          <div class="tech-chip__meta">Contract Validation · Regression Suites</div>
+        </div>
+        <div class="tech-chip" data-cat="testing">
+          <div class="tech-chip__top">
+            <span class="tech-chip__cat tech-chip__cat--qa">QA / TEST</span>
+            <span class="tech-chip__lvl">ZERO-DEFECT</span>
+          </div>
+          <div class="tech-chip__name">Root Cause Analysis</div>
+          <div class="tech-chip__meta">Bug Triage · Edge-Case Boundary Matrix</div>
+        </div>
+
+        <!-- DevOps & Cloud -->
+        <div class="tech-chip" data-cat="devops">
+          <div class="tech-chip__top">
+            <span class="tech-chip__cat tech-chip__cat--ops">DEVOPS</span>
+            <span class="tech-chip__lvl">CONTAINERS</span>
+          </div>
+          <div class="tech-chip__name">Docker</div>
+          <div class="tech-chip__meta">Containerization · Compose · Multi-Stage</div>
+        </div>
+        <div class="tech-chip" data-cat="devops">
+          <div class="tech-chip__top">
+            <span class="tech-chip__cat tech-chip__cat--ops">DEVOPS</span>
+            <span class="tech-chip__lvl">VCS</span>
+          </div>
+          <div class="tech-chip__name">Git &amp; GitHub</div>
+          <div class="tech-chip__meta">Branch Strategy · PR Reviews · Hooks</div>
+        </div>
+        <div class="tech-chip" data-cat="devops">
+          <div class="tech-chip__top">
+            <span class="tech-chip__cat tech-chip__cat--ops">DEVOPS</span>
+            <span class="tech-chip__lvl">PIPELINES</span>
+          </div>
+          <div class="tech-chip__name">CI/CD Workflows</div>
+          <div class="tech-chip__meta">Automated Build &amp; Test Triggers</div>
+        </div>
+        <div class="tech-chip" data-cat="devops">
+          <div class="tech-chip__top">
+            <span class="tech-chip__cat tech-chip__cat--ops">DEVOPS</span>
+            <span class="tech-chip__lvl">ENVIRONMENT</span>
+          </div>
+          <div class="tech-chip__name">Linux &amp; Bash</div>
+          <div class="tech-chip__meta">Shell Scripting · Server Admin · CLI</div>
+        </div>
+        <div class="tech-chip" data-cat="devops">
+          <div class="tech-chip__top">
+            <span class="tech-chip__cat tech-chip__cat--ops">DEVOPS</span>
+            <span class="tech-chip__lvl">DEPLOY</span>
+          </div>
+          <div class="tech-chip__name">Render &amp; Netlify</div>
+          <div class="tech-chip__meta">Cloud Hosting · Production Monitoring</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================================================================== -->
+  <section class="chrono" id="chrono" aria-labelledby="chronoTitle">
+    <div class="chrono__pin">
+      <canvas id="chronoStage" aria-hidden="true"></canvas>
+
+      <h2 class="chrono__title" id="chronoTitle">
+        <span>CHRONO_LOG</span><span>2021 — 2026</span><span>ENGINEERING</span><span>EVOLUTION</span>
+      </h2>
+      <p class="chrono__rail" aria-hidden="true">
+        <i></i>
+        <span>CODE_CORE</span><span>DATA_MATRICES</span><span>TEST_SUITES</span>
+        <span>AGENTIC_AI</span><span>PRODUCTION_SCALE</span>
+        <i></i>
+      </p>
+
+      <p class="chrono__hint" aria-hidden="true">
+        MOVE CURSOR<br>TO TRAVEL<br>TIMELINE MATRIX<i></i>
+      </p>
+      <p class="chrono__note chrono__note--bl" aria-hidden="true">
+        ZERO-DEFECT<br>MINDSET<br>AGILE SDLC<br>AUTOMATION
+      </p>
+      <p class="chrono__note chrono__note--br" aria-hidden="true">
+        ENGINEERING<br>RELIABLE AI<br>&amp; DATA SYSTEMS<i></i>
+      </p>
+
+      <div class="chrono__deck" id="chronoDeck"></div>
+    </div>
+  </section>
+
+  <!-- ==================================================================== -->
+  <section class="gallery" id="gallery" aria-labelledby="galleryTitle">
+    <div class="gallery__pin">
+      <canvas id="galleryStage" aria-hidden="true"></canvas>
+
+      <div class="gallery__world">
+        <div class="gallery__deck" id="galleryDeck"></div>
+      </div>
+
+      <div class="g-head-wrap">
+        <h2 class="g-label g-label--projects" id="galleryTitle">PRODUCTION_PROJECTS</h2>
+        <p class="g-head-sub">// ZERO-DEFECT ARCHITECTURES · AGENTIC SYSTEMS</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ====================================================================== -->
+<footer class="fin" id="fin" aria-label="Closing">
+  <div class="fin__pin">
+  <h2 class="sr-only">Obulasetty Nikhil Simha</h2>
+
+  <div class="fin__stage1" id="finStage1">
+    <canvas id="finBack" aria-hidden="true"></canvas>
+
+    <div class="fin__contact-wrap" id="contactWrap">
+      <!-- Left Column: Comms Terminal & Deployments -->
+      <div class="fin__contact-main">
+        <header class="fin__contact-hdr">
+          <div class="fin__term-badges">
+            <span class="fin__term-badge">[SYS_ID: DIRECT_COMMS]</span>
+            <span class="fin__term-badge fin__term-badge--status"><i class="fin__status-dot"></i> STATUS: AVAILABLE_FOR_HIRE</span>
+            <span class="fin__term-badge">[LOC: BENGALURU, IN]</span>
+          </div>
+          <h2 class="fin__contact-title">CONTACT TERMINAL</h2>
+          <p class="fin__contact-sub">Direct channel to <b>Obulasetty Nikhil Simha</b> · Quality Engineer · Test Automation · Data Systems</p>
+        </header>
+
+        <div class="fin__comms-grid">
+          <!-- Email Card -->
+          <div class="fin__comm-card fin__comm-card--email">
+            <div class="fin__card-tag">// PRIMARY_TRANSMISSION</div>
+            <div class="fin__card-label">CONTACT EMAIL</div>
+            <a href="mailto:nikhilsimha30@gmail.com" class="fin__card-val">nikhilsimha30@gmail.com</a>
+            <a href="mailto:nikhilsimha30@gmail.com" class="fin__card-btn">SEND EMAIL &nearr;</a>
+          </div>
+
+          <!-- AI Copilot Card -->
+          <div class="fin__comm-card fin__comm-card--ai" id="finCardAi">
+            <div class="fin__card-tag">// NEURAL_RAG_COPILOT</div>
+            <div class="fin__card-label">NIKHIL AI CHATBOT</div>
+            <div class="fin__card-val fin__card-val--static" style="color:var(--cyan)">Instant Resume Q&amp;A</div>
+            <button type="button" class="fin__card-btn" id="openChatbotBtn">LAUNCH CHATBOT &nearr;</button>
+          </div>
+
+          <!-- Location Card -->
+          <div class="fin__comm-card fin__comm-card--loc">
+            <div class="fin__card-tag">// GEO_COORDINATES</div>
+            <div class="fin__card-label">LOCATION</div>
+            <div class="fin__card-val fin__card-val--static">Bengaluru, India</div>
+            <span class="fin__card-meta">UTC+05:30 · Silicon Valley of India</span>
+          </div>
+        </div>
+
+        <!-- Live Deployments & Networks -->
+        <div class="fin__deployments">
+          <div class="fin__deploy-hdr">// PRODUCTION_DEPLOYMENTS &amp; NETWORKS</div>
+          <div class="fin__deploy-grid">
+            <a href="https://mind-balance-ai.netlify.app/" target="_blank" rel="noopener noreferrer" class="fin__deploy-card fin__deploy-card--cyan">
+              <div class="fin__deploy-status"><i class="fin__deploy-dot"></i> LIVE PROD</div>
+              <div class="fin__deploy-title">MindBalance AI</div>
+              <div class="fin__deploy-sub">LLM Mental Health Platform &nearr;</div>
+            </a>
+            <a href="https://aarogya-ai-09ha.onrender.com/" target="_blank" rel="noopener noreferrer" class="fin__deploy-card fin__deploy-card--pink">
+              <div class="fin__deploy-status"><i class="fin__deploy-dot"></i> LIVE PROD</div>
+              <div class="fin__deploy-title">Aarogya AI</div>
+              <div class="fin__deploy-sub">Healthcare Clinical Assistant &nearr;</div>
+            </a>
+            <a href="https://www.linkedin.com/in/nikhil-simha-obulasetty-b5119a2a3/" target="_blank" rel="noopener noreferrer" class="fin__deploy-card fin__deploy-card--blue">
+              <div class="fin__deploy-status">PROFESSIONAL</div>
+              <div class="fin__deploy-title">LinkedIn</div>
+              <div class="fin__deploy-sub">Connect with Nikhil &nearr;</div>
+            </a>
+            <a href="https://github.com/Nikhilsimha31" target="_blank" rel="noopener noreferrer" class="fin__deploy-card fin__deploy-card--purple">
+              <div class="fin__deploy-status">SOURCE CODE</div>
+              <div class="fin__deploy-title">GitHub</div>
+              <div class="fin__deploy-sub">Explore Repositories &nearr;</div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Dedicated Video Bay -->
+      <div class="fin__video-bay-wrap">
+        <div class="fin__bay-hdr">
+          <span class="fin__bay-code">[STREAM_01 // HOLOGRAPHIC_FEED]</span>
+          <span class="fin__bay-pill"><i class="fin__bay-pulse"></i> LIVE_FEED</span>
+        </div>
+        <div class="fin__video-bay" id="contactVideoBay">
+          <!-- Animated corner brackets -->
+          <span class="fin__corner fin__corner--tl" aria-hidden="true"></span>
+          <span class="fin__corner fin__corner--tr" aria-hidden="true"></span>
+          <span class="fin__corner fin__corner--bl" aria-hidden="true"></span>
+          <span class="fin__corner fin__corner--br" aria-hidden="true"></span>
+
+          <!-- Sweeping laser scanline -->
+          <div class="fin__bay-scanline" aria-hidden="true"></div>
+
+          <!-- The trimmed & cropped video of Nikhil Simha -->
+          <video id="contactVideo" class="fin__bay-video" playsinline autoplay muted loop preload="auto">
+            <source src="public/fin/end_trimmed.mp4" type="video/mp4">
+            <source src="end_trimmed.mp4" type="video/mp4">
+          </video>
+
+          <div class="fin__bay-overlay">
+            <div class="fin__bay-grid-lines"></div>
+            <div class="fin__bay-radar" aria-hidden="true"></div>
+            <div class="fin__bay-crosshair"></div>
+            
+            <div class="fin__bay-top-status">
+              <span class="fin__bay-tag">[SECURE_LINK // ACTIVE]</span>
+              <div class="fin__bay-equalizer" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+
+            <div class="fin__bay-telemetry">
+              <span>TARGET: NIKHIL SIMHA</span>
+              <span>RES: 540x720 // 60FPS</span>
+              <span>STATUS: SYNCHRONIZED</span>
+            </div>
+          </div>
+        </div>
+        <div class="fin__bay-caption">
+          <span class="fin__bay-caption-title">HOLOGRAPHIC FEED // NIKHIL SIMHA</span>
+          <span class="fin__bay-caption-sub">Direct visual link active · Quality Engineer &amp; Data Systems</span>
+        </div>
+
+        <div class="fin__resume-wrap">
+          <a href="Nikhil_Simha_Resume.pdf" download="Nikhil_Simha_Resume.pdf" class="fin__resume-btn" id="finResumeDownloadBtn" title="Download Official Resume of Nikhil Simha">
+            <div class="fin__resume-btn-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+            </div>
+            <div class="fin__resume-btn-text">
+              <span class="fin__resume-btn-label">DOWNLOAD RESUME</span>
+              <span class="fin__resume-btn-sub">NIKHIL_SIMHA_RESUME.PDF</span>
+            </div>
+            <span class="fin__resume-btn-badge">PDF // GET</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fin__dim" id="finDim" aria-hidden="true"></div>
+
+  <div class="fin__bar">
+    <a href="mailto:nikhilsimha30@gmail.com" data-nav>nikhilsimha30@gmail.com</a>
+    <nav class="fin__soc" aria-label="Social">
+      <a href="https://github.com/Nikhilsimha31" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://www.linkedin.com/in/nikhil-simha-obulasetty-b5119a2a3/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <a href="https://mind-balance-ai.netlify.app/" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);font-weight:600">MindBalance AI</a>
+      <a href="https://aarogya-ai-09ha.onrender.com/" target="_blank" rel="noopener noreferrer" style="color:var(--pink);font-weight:600">Aarogya AI</a>
+      <span style="color:rgba(255,255,255,0.4);font-size:0.75rem;margin-left:0.5rem">Bengaluru, IN</span>
+    </nav>
+    <small class="fin__c">&copy; 2026 Obulasetty Nikhil Simha &mdash; All rights reserved</small>
+  </div>
+  </div>
+</footer>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

@@ -71,7 +71,7 @@ export function computeLayout(w, h) {
     // the typography, so it stays readable wherever it lands
     welcomeY: portrait ? (feet - heroH) - h * 0.075 : h * 0.175,
     legend: portrait
-      ? { x: w * 0.955, y: capTop - h * 0.052, h: 20, alignRight: true }
+      ? { x: w * 0.955, y: Math.max(76, ((feet - heroH) - h * 0.075) - 34), h: 20, alignRight: true }
       : { x: w * 0.97, y: h * REF.legend.y,
           h: Math.max(18, h * REF.legend.h), alignRight: true },
     artist: portrait

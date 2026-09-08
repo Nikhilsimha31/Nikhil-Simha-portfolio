@@ -478,8 +478,9 @@ export function initCyberModal() {
             <span class="cyber-modal__tag" id="cmTag">SYS_LOG // DOSSIER</span>
             <span class="cyber-modal__period" id="cmPeriod">2026</span>
           </div>
-          <button type="button" class="cyber-modal__close" id="cmClose" aria-label="Close Dossier">
-            [ ESC // CLOSE ]
+          <button type="button" class="cyber-modal__close" id="cmClose" aria-label="Close Dossier" title="Close (Esc)">
+            <span class="cyber-modal__close-x" aria-hidden="true">✕</span>
+            <span class="cyber-modal__close-text">CLOSE</span>
           </button>
         </div>
 

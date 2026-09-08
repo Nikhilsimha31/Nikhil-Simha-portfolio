@@ -170,23 +170,55 @@
 }
 
 .cyber-modal__close {
-  background: none;
-  border: 1px solid rgba(255, 0, 85, 0.4);
-  color: var(--pink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: rgba(255, 30, 80, 0.14);
+  border: 1.5px solid #ff2255;
+  color: #ff2255;
   font-family: var(--mono);
-  font-size: clamp(8px, 0.65vw, 10px);
+  font-size: clamp(9.5px, 0.75vw, 11.5px);
   font-weight: 700;
-  letter-spacing: 0.2em;
-  padding: 5px 12px;
-  border-radius: 4px;
+  letter-spacing: 0.16em;
+  padding: 6px 14px;
+  border-radius: 6px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  box-shadow: 0 0 14px rgba(255, 30, 80, 0.4), inset 0 0 8px rgba(255, 30, 80, 0.15);
+  text-shadow: 0 0 8px rgba(255, 30, 80, 0.8);
+  transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  touch-action: manipulation;
 }
-.cyber-modal__close:hover {
-  background: var(--pink);
-  color: #fff;
-  box-shadow: 0 0 15px var(--pink);
-  transform: translateY(-1px);
+
+.cyber-modal__close-x {
+  display: inline-block;
+  font-size: 15px;
+  line-height: 1;
+  font-weight: 900;
+  color: #ff2255;
+  text-shadow: 0 0 10px #ff2255, 0 0 20px #ff2255;
+  transition: transform 0.25s ease, color 0.2s ease;
+}
+
+.cyber-modal__close:hover,
+.cyber-modal__close:focus-visible {
+  background: #ff2255;
+  color: #ffffff;
+  border-color: #ff3366;
+  box-shadow: 0 0 22px rgba(255, 30, 80, 0.85), 0 0 40px rgba(255, 30, 80, 0.45);
+  text-shadow: 0 0 8px #ffffff;
+  transform: translateY(-1px) scale(1.05);
+}
+
+.cyber-modal__close:hover .cyber-modal__close-x,
+.cyber-modal__close:focus-visible .cyber-modal__close-x {
+  color: #ffffff;
+  text-shadow: 0 0 10px #ffffff;
+  transform: rotate(90deg);
+}
+
+.cyber-modal__close:active {
+  transform: scale(0.95);
 }
 
 .cyber-modal__body {

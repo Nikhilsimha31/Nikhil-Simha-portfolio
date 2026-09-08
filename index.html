@@ -5,9 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NIKHIL SIMHA — Software Quality Engineer · Test Automation · Data Systems</title>
 <meta name="description" content="Portfolio of Obulasetty Nikhil Simha — Software Quality Engineer Intern at Deloitte, Test Automation, SQL & APIs, Data Validation & Analysis.">
-<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://nikhilsimha.in/">
 
-<link rel="preload" href="public/fonts/anton-400.woff2" as="font" type="font/woff2" crossorigin>
+<!-- Favicon & Icons -->
+<link rel="icon" type="image/svg+xml" href="public/favicon.svg">
+<link rel="alternate icon" type="image/png" href="public/favicon.png">
+<link rel="apple-touch-icon" href="public/favicon.png">
+
+<!-- Open Graph / LinkedIn / WhatsApp / Facebook -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nikhilsimha.in/">
+<meta property="og:title" content="NIKHIL SIMHA — Software Quality Engineer · Test Automation · Data Systems">
+<meta property="og:description" content="Portfolio of Obulasetty Nikhil Simha — Deloitte SRT Intern, Test Automation Engineer, Hackathon Top 10 Finalist. Explore 3D interactive engineering universe and production projects.">
+<meta property="og:image" content="https://nikhilsimha.in/public/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="Nikhil Simha Portfolio">
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:url" content="https://nikhilsimha.in/">
+<meta name="twitter:title" content="NIKHIL SIMHA — Software Quality Engineer · Test Automation · Data Systems">
+<meta name="twitter:description" content="Portfolio of Obulasetty Nikhil Simha — Deloitte SRT Intern, Test Automation Engineer, Hackathon Top 10 Finalist.">
+<meta name="twitter:image" content="https://nikhilsimha.in/public/og-image.jpg">
 <link rel="preload" href="public/fonts/oswald-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="public/fonts/oswald-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="src/styles/app.css">
@@ -87,6 +107,7 @@
       <li><a href="#chrono" data-nav>Journey</a></li>
       <li><a href="#gallery" data-nav>Projects</a></li>
       <li><a href="#fin" data-nav>Contact</a></li>
+      <li class="hdr__resume-item"><a href="Nikhil_Simha_Resume.pdf" target="_blank" rel="noopener noreferrer" class="hdr__resume-link" download="Nikhil_Simha_Resume.pdf">[ RESUME ↗ ]</a></li>
     </ul>
   </nav>
 
@@ -111,6 +132,7 @@
     <li><a href="#chrono" data-nav>Journey</a></li>
     <li><a href="#gallery" data-nav>Projects</a></li>
     <li><a href="#fin" data-nav>Contact</a></li>
+    <li class="menu__resume-item"><a href="Nikhil_Simha_Resume.pdf" target="_blank" rel="noopener noreferrer" class="menu__resume-link" download="Nikhil_Simha_Resume.pdf">⚡ DOWNLOAD RESUME (PDF) ↗</a></li>
   </ul>
   <p class="menu__tag">// WELCOME TO MY WORLD // NIKHIL SIMHA //</p>
 </nav>
@@ -607,7 +629,16 @@
   <div class="fin__dim" id="finDim" aria-hidden="true"></div>
 
   <div class="fin__bar">
-    <a href="mailto:nikhilsimha30@gmail.com" data-nav>nikhilsimha30@gmail.com</a>
+    <div class="fin__email-wrap">
+      <a href="mailto:nikhilsimha30@gmail.com" class="fin__email-link" data-nav>nikhilsimha30@gmail.com</a>
+      <button type="button" class="fin__copy-email-btn" id="copyEmailBtn" aria-label="Copy Email to Clipboard" title="Copy Email">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span>COPY</span>
+      </button>
+    </div>
     <nav class="fin__soc" aria-label="Social">
       <a href="https://github.com/Nikhilsimha31" target="_blank" rel="noopener noreferrer">GitHub</a>
       <a href="https://www.linkedin.com/in/nikhil-simha-obulasetty-b5119a2a3/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
@@ -619,6 +650,12 @@
   </div>
   </div>
 </footer>
+
+<!-- Global Cyber Toast Notification -->
+<div class="cyber-toast" id="cyberToast" aria-live="polite" role="status">
+  <span class="cyber-toast__icon">⚡</span>
+  <span class="cyber-toast__text" id="cyberToastText">COPIED TO CLIPBOARD // nikhilsimha30@gmail.com</span>
+</div>
 
 <script type="module" src="src/main.js"></script>
 </body>

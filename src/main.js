@@ -468,4 +468,44 @@ window.__shot = async (name = 'shot', at = null) => {
 // live tuning of the letter surface while matching the reference art
 window.__tune = (k, v) => { app.stage[k] = v; return app.stage[k]; };
 
+// --------------------------------------------------------------------------
+// Quick Copy Email & Cyber Toast
+// --------------------------------------------------------------------------
+const copyBtn = document.getElementById('copyEmailBtn');
+const toastEl = document.getElementById('cyberToast');
+const toastText = document.getElementById('cyberToastText');
+let toastTimer = 0;
+
+export function showCyberToast(msg) {
+  if (!toastEl) return;
+  if (toastText) toastText.textContent = msg;
+  toastEl.classList.add('is-show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toastEl.classList.remove('is-show');
+  }, 2400);
+}
+
+if (copyBtn) {
+  copyBtn.addEventListener('click', async (e) => {
+    e.preventDefault();
+    const email = 'nikhilsimha30@gmail.com';
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(email);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = email;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      showCyberToast('COPIED TO CLIPBOARD // ' + email);
+    } catch (err) {
+      window.location.href = 'mailto:' + email;
+    }
+  });
+}
+
 main().catch((e) => degrade(e.message));

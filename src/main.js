@@ -132,7 +132,7 @@ function begin() {
     window.addEventListener('resize', debounce(renderStill, 160));
     return;
   }
-  requestAnimationFrame(frame);
+  startHeroLoop();
 }
 
 // --------------------------------------------------------------------------
@@ -170,8 +170,24 @@ function bindPointer() {
 }
 
 let last = 0;
+function startHeroLoop() {
+  if (app.heroRaf || !app.running) return;
+  last = performance.now();
+  app.heroRaf = requestAnimationFrame(frame);
+}
+
+function stopHeroLoop() {
+  if (app.heroRaf) {
+    cancelAnimationFrame(app.heroRaf);
+    app.heroRaf = null;
+  }
+}
+
 function frame(now) {
-  if (!app.running) return;
+  if (!app.running || app.heroOnScreen === false) {
+    app.heroRaf = null;
+    return;
+  }
   const t = (now - app.t0) / 1000;
   const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
   last = now;
@@ -201,7 +217,7 @@ function frame(now) {
   }
 
   app.stage.render(state, t, app.clips);
-  requestAnimationFrame(frame);
+  app.heroRaf = requestAnimationFrame(frame);
 }
 
 // --------------------------------------------------------------------------
@@ -402,10 +418,12 @@ if (heroWrap && 'IntersectionObserver' in window) {
         if (c) c.play();
         if (heroVid) heroVid.play().catch(() => {});
         heroWrap.style.visibility = '';
+        startHeroLoop();
       } else {
         if (c) c.pause();
         if (heroVid) heroVid.pause();
         heroWrap.style.visibility = 'hidden';
+        stopHeroLoop();
       }
     }, { threshold: 0 }).observe(spacer);
   }
@@ -425,9 +443,11 @@ document.addEventListener('visibilitychange', () => {
   if (hidden) {
     if (heroVid) heroVid.pause();
     if (contactVid) contactVid.pause();
+    stopHeroLoop();
   } else {
     if (app.heroOnScreen !== false && heroVid) heroVid.play().catch(() => {});
     if (contactVid) contactVid.play().catch(() => {});
+    if (app.heroOnScreen !== false) startHeroLoop();
   }
 });
 

@@ -21,10 +21,11 @@ export async function initUniverse() {
 
   // Particles and telemetry data streams
   const particles = [];
-  const PARTICLE_COUNT = 45;
+  const isCoarse = matchMedia('(pointer: coarse)').matches || window.innerWidth < 768;
+  const PARTICLE_COUNT = isCoarse ? 18 : 45;
 
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, isCoarse ? 1.25 : 2);
     width = section.clientWidth;
     height = section.clientHeight;
     canvas.width = Math.round(width * dpr);
@@ -143,18 +144,20 @@ export async function initUniverse() {
       ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
       ctx.fill();
 
-      // Occasional connection line between nearby particles
-      for (let j = i + 1; j < Math.min(i + 5, particles.length); j++) {
-        const p2 = particles[j];
-        const dx = p.x - p2.x;
-        const dy = p.y - p2.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 90) {
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(p2.x, p2.y);
-          ctx.strokeStyle = `rgba(0, 240, 255, ${(1 - dist / 90) * 0.12})`;
-          ctx.stroke();
+      // Occasional connection line between nearby particles (desktop only)
+      if (!isCoarse) {
+        for (let j = i + 1; j < Math.min(i + 5, particles.length); j++) {
+          const p2 = particles[j];
+          const dx = p.x - p2.x;
+          const dy = p.y - p2.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 90) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.strokeStyle = `rgba(0, 240, 255, ${(1 - dist / 90) * 0.12})`;
+            ctx.stroke();
+          }
         }
       }
     }

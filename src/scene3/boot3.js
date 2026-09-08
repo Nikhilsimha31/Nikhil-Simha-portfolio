@@ -57,65 +57,105 @@ export async function initChrono() {
       + `<span class="yr__cyber-chip">SYS_LOG_${y.year}</span>`
       + `<span class="yr__cyber-dot"></span>`
       + `</span>`
-      + `<span class="yr__cyber-hint">// CLICK TO OPEN DOSSIER</span>`
+      + `<span class="yr__cyber-hint">// MILESTONE ${i + 1} OF 6</span>`
       + `</span>`
       + `<span class="yr__body">`
       + `<span class="yr__year">${y.year}</span>`
       + `<span class="yr__key">${y.key}</span>`
       + `<span class="yr__lines">${y.lines.map((l) => `<i>${l}</i>`).join('')}</span>`
       + `</span>`
+      + `<span class="yr__action-bar">`
+      + `<span class="yr__dossier-pill">[ ⚡ VIEW DOSSIER &amp; PROOFS → ]</span>`
       + `<svg class="yr__go" viewBox="0 0 16 16" aria-hidden="true">`
       + `<path d="M4 12 L12 4 M6 4 H12 V10" fill="none" stroke="currentColor" `
       + `stroke-width="1.4"/></svg>`
+      + `</span>`
       + `</span>`;
-    el.addEventListener('click', () => {
-      setTarget(i);
-      openCyberModal(`chrono_${y.year}`);
+    el.addEventListener('click', (e) => {
+      // If card is not active yet, tap sets it as active
+      if (chrono.active !== i) {
+        setTarget(i);
+      } else {
+        // If already active, tap opens full modal
+        openCyberModal(`chrono_${y.year}`);
+      }
     });
     deck.appendChild(el);
     return el;
   });
 
-  // The year numerals are the tap targets on a phone, where only one card is
-  // on stage at a time — so they are real buttons rather than decorative text.
+  // Year numerals: on phone/desktop, clicking a year navigates to that year
   const labels = YEARS.map((y, i) => {
     const el = document.createElement('button');
     el.type = 'button';
     el.className = 'yr-tag';
     el.textContent = String(y.year);
-    el.tabIndex = -1;                 // the cards already carry the tab order
+    el.tabIndex = -1;
     el.setAttribute('aria-label', `Show ${y.year}`);
-    el.addEventListener('click', () => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
       setTarget(i);
-      openCyberModal(`chrono_${y.year}`);
     });
     el.addEventListener('pointerenter', () => { if (!coarseMQ.matches) setTarget(i); });
     deck.appendChild(el);
     return el;
   });
 
+  // Mobile navigation thumb bar (PREV / NEXT)
+  const mobileCtrls = document.createElement('div');
+  mobileCtrls.className = 'chrono__mobile-ctrls';
+  mobileCtrls.innerHTML = `
+    <button type="button" class="chrono__ctrl-btn chrono__ctrl-btn--prev" aria-label="Previous Year">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      <span>PREV</span>
+    </button>
+    <div class="chrono__ctrl-dots" aria-hidden="true">
+      ${YEARS.map((_, idx) => `<i class="chrono__dot ${idx === 5 ? 'is-active' : ''}"></i>`).join('')}
+    </div>
+    <button type="button" class="chrono__ctrl-btn chrono__ctrl-btn--next" aria-label="Next Year">
+      <span>NEXT</span>
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"></polyline></svg>
+    </button>
+  `;
+  const prevBtn = mobileCtrls.querySelector('.chrono__ctrl-btn--prev');
+  const nextBtn = mobileCtrls.querySelector('.chrono__ctrl-btn--next');
+  const dots = [...mobileCtrls.querySelectorAll('.chrono__dot')];
+
+  prevBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setTarget(Math.max(0, Math.round(chrono.targetU) - 1));
+  });
+
+  nextBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setTarget(Math.min(YEARS.length - 1, Math.round(chrono.targetU) + 1));
+  });
+
+  dots.forEach((dot, idx) => {
+    dot.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setTarget(idx);
+    });
+  });
+
+  deck.appendChild(mobileCtrls);
+
   const state = { started: 0, running: false, visible: false, raf: 0, last: 0 };
 
   // ---- placement ---------------------------------------------------------
   function place() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const isCoarse = coarseMQ.matches || window.innerWidth < 768;
+    const dpr = Math.min(window.devicePixelRatio || 1, isCoarse ? 1.25 : 2);
     const L = chrono.resize(window.innerWidth, window.innerHeight, dpr);
     const portrait = L.portrait;
 
     for (let i = 0; i < cards.length; i++) {
       const c = L.cards[i];
       const el = cards[i];
-      // The reference's cards are ~8-12% of frame width — faithful, but at
-      // that size the body copy is unreadable on a real screen (it needed a 3x
-      // zoom to read in the poster itself). They are scaled up just enough to
-      // be legible while keeping the measured progression and spacing, so the
-      // composition still reads as the reference.
       const w = portrait ? c.w : c.w * 1.62;
       el.style.width = `${w}px`;
       el.style.left = `${c.x}px`;
       el.style.top = `${c.y}px`;
-      // cards lean with the rail; the tangent at 2021 is steep and at 2026
-      // almost flat, which is exactly the lean the reference has
       const tilt = portrait ? 0 : (L.angles[i] - L.angles[L.angles.length - 1]) * 14;
       el.style.setProperty('--tilt', `${tilt.toFixed(2)}deg`);
       el.style.setProperty('--depth', String(i));
@@ -123,7 +163,7 @@ export async function initChrono() {
       const n = L.nodes[i];
       labels[i].style.left = `${n[0]}px`;
       labels[i].style.top = `${n[1]}px`;
-      labels[i].style.fontSize = `${Math.max(19, c.w * 0.30)}px`;
+      labels[i].style.fontSize = portrait ? '13px' : `${Math.max(19, c.w * 0.30)}px`;
     }
     section.classList.toggle('is-portrait', portrait);
   }
@@ -135,7 +175,7 @@ export async function initChrono() {
     resizeId = setTimeout(place, 140);
   });
 
-  // ---- pointer -> time ---------------------------------------------------
+  // ---- pointer -> time (desktop) -----------------------------------------
   section.addEventListener('pointermove', (e) => {
     if (coarseMQ.matches) return;
     const r = canvas.getBoundingClientRect();
@@ -145,17 +185,69 @@ export async function initChrono() {
     chrono.pointer.ty = (py / r.height) * 2 - 1;
     chrono.pointer.inside = true;
     const { u, dist } = timeAt(chrono.layout, px, py);
-    // far from the rail the visitor is not aiming at anything; hold the last
-    // year rather than swinging the hand at stray movement
     if (dist < r.height * 0.55) setTarget(u);
   }, { passive: true });
 
   section.addEventListener('pointerleave', () => { chrono.pointer.inside = false; });
 
-  // touch and keyboard: a card is a real button, so both come almost free
+  // ---- touch swipe gestures (mobile) -------------------------------------
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchStartU = 0;
+  let isHorizontalSwipe = false;
+  let isTouchActive = false;
+
+  section.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return;
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+    touchStartU = chrono.u;
+    isHorizontalSwipe = false;
+    isTouchActive = true;
+  }, { passive: true });
+
+  section.addEventListener('touchmove', (e) => {
+    if (!isTouchActive || e.touches.length !== 1) return;
+    const dx = e.touches[0].clientX - touchStartX;
+    const dy = e.touches[0].clientY - touchStartY;
+
+    if (!isHorizontalSwipe) {
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+        isHorizontalSwipe = true;
+      } else if (Math.abs(dy) > 15) {
+        isTouchActive = false;
+        return;
+      }
+    }
+
+    if (isHorizontalSwipe) {
+      if (e.cancelable) e.preventDefault();
+      const dragSens = Math.max(window.innerWidth * 0.42, 140);
+      const deltaU = -dx / dragSens;
+      setTarget(Math.max(0, Math.min(YEARS.length - 1, touchStartU + deltaU)));
+    }
+  }, { passive: false });
+
+  section.addEventListener('touchend', (e) => {
+    if (isHorizontalSwipe) {
+      const target = Math.max(0, Math.min(YEARS.length - 1, Math.round(chrono.targetU)));
+      setTarget(target);
+    }
+    isTouchActive = false;
+    isHorizontalSwipe = false;
+  }, { passive: true });
+
+  section.addEventListener('touchcancel', () => {
+    if (isHorizontalSwipe) {
+      setTarget(Math.round(chrono.targetU));
+    }
+    isTouchActive = false;
+    isHorizontalSwipe = false;
+  }, { passive: true });
+
+  // hover / focus accessibility
   cards.forEach((el, i) => {
     el.addEventListener('pointerenter', () => { if (!coarseMQ.matches) setTarget(i); });
-    el.addEventListener('click', () => setTarget(i));
     el.addEventListener('focus', () => setTarget(i));
   });
 
@@ -182,6 +274,9 @@ export async function initChrono() {
         lastActive = chrono.active;
         cards.forEach((el, i) => el.classList.toggle('is-active', i === chrono.active));
         labels.forEach((el, i) => el.classList.toggle('is-active', i === chrono.active));
+        dots.forEach((dot, i) => dot.classList.toggle('is-active', i === chrono.active));
+        prevBtn.disabled = chrono.active === 0;
+        nextBtn.disabled = chrono.active === YEARS.length - 1;
         section.dataset.year = String(YEARS[chrono.active].year);
       }
     }

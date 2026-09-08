@@ -111,22 +111,32 @@ export function fitScene(w, h) {
   let figure;
 
   if (portrait) {
-    // A genuine recomposition, not the landscape frame scaled down. Mapped
-    // straight onto a tall screen the arc collapses into a 60px band and all
-    // six cards land on top of each other. Instead the timeline stands UP: the
-    // years become a vertical rail down the left, and one card at a time holds
-    // the stage beside it.
-    const railX = w * 0.155;
-    const top = h * 0.255;
-    const step = h * 0.088;
-    nodes = REF.nodes.map((_, i) => [railX + i * w * 0.006, top + i * step]);
-    const cw = Math.min(w * 0.62, 330);
+    // Mobile/Portrait: horizontal arc across the upper frame,
+    // dial beam sweeps left-to-right, and active card is centered.
+    pivot = [w * 0.50, Math.max(h * 0.075, 64)];
+    const arcW = Math.min(w * 0.88, 380);
+    const startX = (w - arcW) * 0.5;
+    const topY = Math.max(h * 0.22, 170);
+    const sag = Math.min(h * 0.035, 22);
+
+    nodes = REF.nodes.map((_, i) => {
+      const frac = i / 5;
+      const nx = startX + frac * arcW;
+      const ny = topY + Math.sin(frac * Math.PI) * sag;
+      return [nx, ny];
+    });
+
+    const cw = Math.min(w * 0.90, 360);
+    const cardY = Math.max(topY + sag + 155, Math.min(h * 0.58, h - 220));
     cards = REF.nodes.map((_, i) => ({
-      x: w * 0.60, y: h * 0.50, w: cw, i,
+      x: w * 0.50,
+      y: cardY,
+      w: cw,
+      i,
     }));
-    pivot = [w * 0.52, h * 0.075];
-    floor = [w * 0.5, h * 0.965];
-    figure = { cx: w * 0.5, feet: h * 0.965, h: h * 0.30 };
+
+    floor = [w * 0.50, h * 0.965];
+    figure = { cx: w * 0.50, feet: h * 0.965, h: h * 0.28 };
   } else {
     nodes = REF.nodes.map(P);
     cards = REF.cards.map(([fx, fy, fw], i) => {
@@ -151,7 +161,7 @@ export function fitScene(w, h) {
     Math.atan2(n[1] - pivot[1], n[0] - pivot[0]));
 
   const dial = portrait
-    ? { cx: pivot[0], cy: pivot[1] - h * 0.30, r: h * 0.40 }
+    ? { cx: pivot[0], cy: pivot[1] - h * 0.20, r: Math.min(h * 0.35, w * 0.55) }
     : {
       cx: pivot[0] + REF.dial[0] * 720 * scale,
       cy: pivot[1] + REF.dial[1] * 720 * scale,

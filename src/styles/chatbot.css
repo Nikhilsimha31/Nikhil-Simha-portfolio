@@ -825,23 +825,39 @@
 /* Media Queries */
 @media (max-width: 640px) {
   .cyber-drone-wrap {
-    bottom: 20px;
-    right: 18px;
+    bottom: 14px;
+    right: 12px;
   }
   .cyber-drone-btn {
-    width: 64px;
-    height: 64px;
+    width: 54px;
+    height: 54px;
+  }
+  .drone-img {
+    width: 44px;
+    height: 44px;
+  }
+  .drone-callout {
+    font-size: 9.5px;
+    padding: 4px 8px;
+    margin-bottom: 6px;
+    letter-spacing: 0.08em;
   }
   .drone-svg {
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
   }
   .cyber-chat-window {
-    bottom: 96px;
-    right: 16px;
-    left: 16px;
+    bottom: 80px;
+    right: 12px;
+    left: 12px;
     width: auto;
     max-width: 100%;
-    height: min(520px, calc(100svh - 116px));
+    height: min(500px, calc(100svh - 96px));
+  }
+}
+
+@media (max-width: 440px) {
+  .drone-callout {
+    display: none;
   }
 }

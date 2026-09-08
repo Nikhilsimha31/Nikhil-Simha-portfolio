@@ -125,6 +125,9 @@
   line-height: 2;
 }
 .chrono__hint i { margin-left: auto; background: var(--yellow); box-shadow: 0 0 6px var(--yellow); }
+.chrono__hint-mobile { display: none; }
+.chrono.is-portrait .chrono__hint-desktop { display: none; }
+.chrono.is-portrait .chrono__hint-mobile { display: block; }
 
 .chrono__note {
   font-family: var(--mono);
@@ -380,42 +383,202 @@
 
 .yr:focus-visible .yr__frame { outline: 2px solid var(--amber); outline-offset: 3px; }
 
+.yr__action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(255, 140, 60, 0.25);
+}
+
+.yr__dossier-pill {
+  font-family: var(--mono);
+  font-size: clamp(8px, 0.72vw, 9.5px);
+  letter-spacing: 0.12em;
+  color: var(--cyan);
+  text-shadow: 0 0 8px rgba(0, 240, 255, 0.6);
+  font-weight: 700;
+  transition: color 0.2s ease, text-shadow 0.2s ease;
+}
+
+.yr:hover .yr__dossier-pill,
+.yr.is-active .yr__dossier-pill {
+  color: #ffffff;
+  text-shadow: 0 0 10px var(--cyan), 0 0 20px var(--cyan);
+}
+
 /* --------------------------------------------------------------------------
-   Portrait — the timeline becomes a vertical descent rather than a squeezed arc
+   Mobile Controls
    -------------------------------------------------------------------------- */
 
-/* On a phone the deck holds ONE card at a time: six stacked cards in a tall
-   frame would be a pile, so the vertical year rail becomes the control and the
-   active card holds the stage beside it. */
+.chrono__mobile-ctrls {
+  display: none;
+}
+
+.chrono.is-portrait .chrono__mobile-ctrls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: absolute;
+  bottom: clamp(14px, 3vh, 28px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(90vw, 360px);
+  padding: 8px 14px;
+  background: rgba(8, 14, 22, 0.9);
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  border-radius: 30px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.75), 0 0 20px rgba(0, 240, 255, 0.15);
+  backdrop-filter: blur(10px);
+  z-index: 110;
+  pointer-events: auto;
+}
+
+.chrono__ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  appearance: none;
+  background: rgba(0, 240, 255, 0.1);
+  border: 1px solid rgba(0, 240, 255, 0.4);
+  color: var(--cyan);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  touch-action: manipulation;
+}
+
+.chrono__ctrl-btn:active {
+  transform: scale(0.95);
+  background: rgba(0, 240, 255, 0.25);
+}
+
+.chrono__ctrl-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+  border-color: rgba(255, 255, 255, 0.15);
+  color: #7a8c9e;
+}
+
+.chrono__ctrl-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chrono__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  transition: all 0.3s ease;
+  cursor: pointer;
+  display: block;
+}
+
+.chrono__dot.is-active {
+  width: 22px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #ff5722, #00f0ff);
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.8);
+}
+
+/* --------------------------------------------------------------------------
+   Portrait — Recomposed mobile timeline
+   -------------------------------------------------------------------------- */
+
 .chrono.is-portrait .chrono__deck { perspective: none; }
 .chrono.is-portrait .yr {
   transform:
     translate(-50%, -50%)
-    translateY(calc((1 - var(--near, 0)) * 22px))
-    scale(calc(.94 + .06 * var(--near, 0)));
-  /* only the active card is visible and hittable */
+    translateY(calc((1 - var(--near, 0)) * 14px))
+    scale(calc(.95 + .05 * var(--near, 0)));
   opacity: calc(var(--in, 0) * max(0, var(--near, 0) * 3 - 2));
   pointer-events: none;
-  transition: opacity .45s ease, transform .55s var(--ease-out);
+  transition: opacity .35s ease, transform .4s var(--ease-out);
 }
 .chrono.is-portrait .yr.is-active { pointer-events: auto; }
-.chrono.is-portrait .yr__lines { display: grid; }
 
-/* the year numerals become the tap targets */
+.chrono.is-portrait .yr__cyber-badge {
+  aspect-ratio: auto;
+  min-height: 44px;
+  padding: 8px 12px;
+}
+
+.chrono.is-portrait .yr__body {
+  padding: 10px 4px 6px;
+}
+.chrono.is-portrait .yr__year {
+  font-size: 20px;
+}
+.chrono.is-portrait .yr__key {
+  font-size: 11px;
+}
+.chrono.is-portrait .yr__lines i {
+  font-size: 9.5px;
+}
+
+/* The year numerals as tap targets across the top arc */
 .chrono.is-portrait .yr-tag {
-  transform: translate(-50%, -50%) scale(calc(.9 + .18 * var(--near, 0)));
-  padding: 10px 14px;
-  margin: -10px -14px;
+  transform: translate(-50%, -50%) scale(calc(.92 + .16 * var(--near, 0)));
+  padding: 6px 9px;
+  border-radius: 6px;
+  background: rgba(8, 14, 22, 0.85);
+  border: 1px solid rgba(255, 140, 60, calc(0.25 + 0.75 * var(--near, 0)));
+  font-family: var(--mono);
+  font-size: 12.5px !important;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: color-mix(in srgb, #eccfa4 calc(45% + 55% * var(--near, 0)), #ff6b35);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7), 0 0 calc(14px * var(--near, 0)) rgba(255, 100, 30, 0.6);
   pointer-events: auto;
   cursor: pointer;
-  opacity: calc(var(--in, 0) * (.42 + .58 * var(--near, 0)));
+  z-index: 100;
+  backdrop-filter: blur(6px);
+  touch-action: manipulation;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
 }
-.chrono.is-portrait .chrono__hint { top: auto; bottom: clamp(18px, 4vh, 44px); }
+.chrono.is-portrait .yr-tag.is-active {
+  color: #ffffff;
+  border-color: #ff5722;
+  background: linear-gradient(135deg, rgba(46, 20, 14, 0.95), rgba(16, 8, 6, 0.98));
+  box-shadow: 0 0 16px rgba(255, 87, 34, 0.85), 0 0 28px rgba(255, 87, 34, 0.45);
+}
+
+.chrono.is-portrait .chrono__hint {
+  top: auto;
+  bottom: clamp(68px, 11vh, 88px);
+  right: 50%;
+  transform: translateX(50%);
+  text-align: center;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  color: var(--cyan);
+  text-shadow: 0 0 8px rgba(0, 240, 255, 0.6);
+  white-space: nowrap;
+}
+.chrono.is-portrait .chrono__hint i { display: none; }
 
 @media (max-width: 760px) {
-  .chrono { height: 200svh; }
+  .chrono { height: 180svh; }
   .chrono__rail { display: none; }
   .chrono__note--bl { display: none; }
+  .chrono__note--br { display: none; }
+  .chrono__title {
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    font-size: 15px;
+    letter-spacing: 0.16em;
+    top: 14px;
+    width: 90vw;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

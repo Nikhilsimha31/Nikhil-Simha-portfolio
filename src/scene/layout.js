@@ -62,7 +62,7 @@ export function computeLayout(w, h) {
   return {
     w,
     h,
-    dpr: Math.min(window.devicePixelRatio || 1, 2),
+    dpr: Math.min(window.devicePixelRatio || 1, (narrow || portrait) ? 1.25 : 2),
     portrait,
     narrow,
     word,

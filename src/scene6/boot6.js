@@ -27,8 +27,9 @@ export async function initFinale() {
 
   let resizeId;
   function place() {
+    const isCoarse = matchMedia('(pointer: coarse)').matches || window.innerWidth < 768;
     fin.resize(window.innerWidth, window.innerHeight,
-      Math.min(window.devicePixelRatio || 1, 2));
+      Math.min(window.devicePixelRatio || 1, isCoarse ? 1.25 : 2));
     section.classList.toggle('is-portrait',
       window.innerWidth / window.innerHeight < 0.75);
   }

@@ -79,7 +79,8 @@ export async function initGallery() {
   function place() {
     const w = window.innerWidth;
     const h = window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const isCoarse = matchMedia('(pointer: coarse)').matches || w < 768;
+    const dpr = Math.min(window.devicePixelRatio || 1, isCoarse ? 1.25 : 2);
     const f = gallery.resize(w, h, dpr);
     portrait = (w / h < 0.85) || (w < 768);
     section.classList.toggle('is-portrait', portrait);

@@ -12,6 +12,7 @@ function page({width=1440,height=900,reduced=false,webgl=true,gfx=true,delayed=f
   const gl=new Proxy({
     getShaderParameter:()=>true, getProgramParameter:()=>true, getUniformLocation:(_,name)=>name,
     uniform3fv:(name,v)=>uniforms[name]=[...v], uniform1f:(name,v)=>uniforms[name]=v,
+    drawArrays(_,first,count){stats.lastCount=count;stats.draws=(stats.draws||0)+1},
     bufferData(_,values){assert(values.every(Number.isFinite));uploads.push(values.length/4)}
   },{get:(target,key)=>target[key]??noop});
   function gradient(...coordinates){
@@ -32,7 +33,8 @@ function page({width=1440,height=900,reduced=false,webgl=true,gfx=true,delayed=f
     const classes=new Set(), listeners={};
     const el={
       dataset:{},children:[],firstChild:{},lastChild:{},style:{setProperty(k,v){this[k]=v}},
-      offsetHeight:height,offsetTop:0,offsetWidth:width,clientWidth:Math.min(width,655),
+      offsetHeight:height,offsetTop:0,offsetWidth:width,clientWidth:Math.min(width,655),clientHeight:height,offsetLeft:width*.24,
+      setPointerCapture:noop,prepend:noop,remove(){this.removed=true},
       classList:{toggle:(k,v)=>v?classes.add(k):classes.delete(k),contains:k=>classes.has(k),
         add:k=>classes.add(k),remove:k=>classes.delete(k)},
       addEventListener(k,f){(listeners[k]??=[]).push(f)},
@@ -72,10 +74,10 @@ function page({width=1440,height=900,reduced=false,webgl=true,gfx=true,delayed=f
   node('#month').value=6;
   const observer=class{constructor(cb){this.cb=cb}observe(el){if(el===node('.orrery'))this.cb([{isIntersecting:true}])}};
   const env=vm.createContext({
-    document:{body,documentElement:node('root'),querySelector:s=>s==='dialog[open]'?null:node(s),
+    document:{body,documentElement:node('root'),querySelector:s=>s==='dialog[open]'||s==='#astra[open]'?null:node(s),
       querySelectorAll:all,createElement:s=>node(s+(++id)),addEventListener:noop},
     getComputedStyle:()=>({position:height<630?'relative':'sticky',top:'70px',getPropertyValue:()=> '#95e4ff'}),innerWidth:width,innerHeight:height,
-    performance:{now:()=>now},devicePixelRatio:2,navigator:{hardwareConcurrency:8},
+    performance:{now:()=>now,getEntriesByType:()=>[]},location:{hash:""},AbortController,setTimeout,clearTimeout,devicePixelRatio:2,navigator:{hardwareConcurrency:8},
     scrollY:0,scrollTo:({top})=>{target=top;if(!delayed)scroll(top)},Event,
     addEventListener:(event,fn)=>(hooks[event]??=[]).push(fn),
     matchMedia:q=>({matches:q.includes('reduced')?reduced:width<=800,addEventListener:noop}),
@@ -87,9 +89,9 @@ function page({width=1440,height=900,reduced=false,webgl=true,gfx=true,delayed=f
     env.scrollY=pos;
     hooks.scroll?.forEach(fn=>fn());
   }
-  async function tick(n=1){
+  async function tick(n=1,step=17){
     for(let i=0;i<n;i++){
-      now+=17;
+      now+=step;
       const tasks=[...frames.values()];
       frames.clear();
       tasks.forEach(fn=>fn(now));
@@ -107,10 +109,22 @@ for(const width of [1440,390]){
     await tick(72);
     assert.deepEqual(uploads,Array(3).fill(width===1440?165000:76000));
     for(const [pos,weights] of [[0,[1,0,0]],[.5,[.5,.5,0]],[1,[0,1,0]],[2,[0,0,1]],[1.5,[0,.5,.5]],[0,[1,0,0]]]){
+      const old=uniforms.phase;
       scroll(height*pos);
       await tick();
+      if(pos!==old){
+        assert(Math.abs(uniforms.phase-pos)<Math.abs(old-pos));
+        assert.notEqual(uniforms.phase,pos,'scroll should ease in');
+        await tick(36);
+      }
       assert.deepEqual(uniforms.weights,weights);
     }
+    scroll(2*height);await tick(3);
+    const turning=uniforms.phase;
+    scroll(0);await tick();
+    assert(uniforms.phase>0&&uniforms.phase<turning);
+    await tick(36);
+    assert.equal(uniforms.phase,0);
     const tap=node('.stage .scatter');
     tap.dispatchEvent({type:'pointerenter',clientX:155,clientY:305,pointerType:'mouse'});
     await tick(30);
@@ -130,6 +144,19 @@ for(const width of [1440,390]){
     assert(!node('#flight').classList.contains('jumping'));
   });
 }
+test('The particle count adapts to sustained slow frames and recovers',async()=>{
+  const {load,tick,stats,uploads}=page();
+  load('forms');
+  await tick(72);
+  const full=stats.lastCount;
+  assert.equal(full,165000);
+  await tick(70,38);
+  const low=stats.lastCount;
+  assert(low<full && low>=full*.44);
+  await tick(300,16);
+  assert(stats.lastCount>low && stats.lastCount<=full);
+  assert.equal(uploads.length,3,'changing density should reuse the existing geometry');
+});
 for(const reduced of [false,true]){
   test('Poster fallback with reduced motion '+reduced,async()=>{
     const {load,scroll,tick,node,frames,height}=page({webgl:false,reduced});
@@ -256,3 +283,88 @@ for(const project of ['triage','aarogya','climatescope']){
     }
   });
 }
+
+for(const mode of ['full','skip','anchor','reduced'])test('Opening sequence · '+mode,async()=>{
+  const {load,node,env,tick,event,stats}=page({reduced:mode==='reduced',width:375,height:650});
+  if(mode==='anchor')env.location.hash='#work';
+  load('opening');
+  const body=node('body');
+  if(['anchor','reduced'].includes(mode)){
+    assert.equal(body.classList.contains('arriving'),false);
+    return;
+  }
+  assert.ok(body.classList.contains('arriving'));
+  await tick(3);
+  assert.ok(stats.arc>=3);
+  if(mode==='skip')event('pointerdown');
+  else {
+    await tick(94);
+    assert.ok(stats.stroke>500);
+    await tick(55);
+  }
+  assert.ok(!body.classList.contains('arriving'));
+  assert.ok(body.classList.contains('arrived'));
+});
+
+for(const reduced of [false,true])test('Turning back during the light sweep, reduced motion '+reduced,async()=>{
+  const {load,node,tick,uniforms}=page({width:390,height:740,reduced});
+  load('worlds');
+  const panel=node('#world');
+  panel.showModal();
+  function choose(world,direction){
+    panel.dataset.world=world;
+    panel.dataset.direction=direction;
+    panel.dispatchEvent({type:'world-change'});
+  }
+  choose(0,'');
+  await tick(18);
+  const before=uniforms.longitude;
+  choose(1,'1');
+  assert.equal(uniforms.sweep,reduced?1:0);
+  assert.equal(uniforms.longitude,before);
+  await tick(12);
+  const partial=uniforms.sweep,angle=uniforms.longitude;
+  if(!reduced)assert(partial>0 && partial<1);
+  choose(0,'-1');
+  assert.equal(uniforms.direction,-1);
+  assert.equal(uniforms.lastWorld,reduced?0:1);
+  assert.equal(uniforms.longitude,angle);
+  assert(Math.abs(uniforms.sweep-(reduced?1:1-partial))<1e-6);
+  await tick(42);
+  assert.equal(uniforms.sweep,1);
+  assert.equal(uniforms.longitude>before,!reduced);
+});
+
+for(const mode of ['motion','no WebGL','reduced'])test('Open world · '+mode,async()=>{
+  const {load,node,tick,uniforms,stats}=page({width:390,height:740,webgl:mode!=='no WebGL',reduced:mode==='reduced'});
+  load('worlds');
+  const world=node('#world'),planet=node('#world .world-disc');
+  world.showModal();
+  for(let id=0;id<5;id++){
+    world.dataset.world=id;
+    world.dispatchEvent({type:'world-change'});
+    const orbits=stats.ellipse;
+    assert.ok(orbits>=4);
+    await tick(6);
+    if(mode==='no WebGL'){
+      assert.match(planet.style['--rotation'],/^0\.0\d+rad$/);
+    }else{
+      assert.equal(uniforms.world,id);
+      assert.equal(uniforms.longitude>0,mode==='motion');
+    }
+    assert.equal(stats.ellipse>orbits,mode!=='reduced');
+  }
+  if(mode==='motion'){
+    const old=uniforms.longitude;
+    planet.dispatchEvent({type:'pointerdown',isPrimary:true,pointerId:1,clientX:14,timeStamp:1,button:0});
+    planet.dispatchEvent({type:'pointermove',isPrimary:true,pointerId:1,clientX:170,timeStamp:47});
+    await tick(2);
+    assert.ok(uniforms.longitude>old+.5);
+    planet.dispatchEvent({type:'lostpointercapture'});
+    assert.ok(!planet.classList.contains('dragging'));
+  }
+  const last=stats.ellipse;
+  world.close();
+  await tick(3);
+  assert.equal(stats.ellipse,last);
+});

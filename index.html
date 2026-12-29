@@ -14,20 +14,23 @@
   <link rel="preload" href="public/type/dm-sans-bold.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="public/horizon.webp" as="image">
   <link rel="preload" href="public/form0.webp" as="image">
-  <link rel="stylesheet" href="src/portfolio.css">
-  <link rel="stylesheet" href="src/astra.css">
-  <link rel="stylesheet" href="src/cosmos.css">
-  <link rel="stylesheet" href="src/explore.css">
-  <script defer src="src/resume.js"></script>
-  <script defer src="src/retrieval.js"></script>
-  <script defer src="src/forms.js"></script>
-  <script defer src="src/planets.js"></script>
-  <script defer src="src/galaxies.js"></script>
-  <script defer src="src/cosmos.js"></script>
-  <script defer src="src/astra.js"></script>
-  <script defer src="src/portfolio.js"></script>
+  <link rel="stylesheet" href="src/portfolio.css?v=20261229.6">
+  <link rel="stylesheet" href="src/astra.css?v=20261229.6">
+  <link rel="stylesheet" href="src/cosmos.css?v=20261229.6">
+  <link rel="stylesheet" href="src/explore.css?v=20261229.6">
+  <link rel="stylesheet" href="src/motion.css?v=20261229.6">
+  <script defer src="src/resume.js?v=20261229.6"></script>
+  <script defer src="src/retrieval.js?v=20261229.6"></script>
+  <script defer src="src/forms.js?v=20261229.6"></script>
+  <script defer src="src/worlds.js?v=20261229.6"></script>
+  <script defer src="src/planets.js?v=20261229.6"></script>
+  <script defer src="src/galaxies.js?v=20261229.6"></script>
+  <script defer src="src/cosmos.js?v=20261229.6"></script>
+  <script defer src="src/astra.js?v=20261229.6"></script>
+  <script defer src="src/portfolio.js?v=20261229.6"></script>
 </head>
 <body id="top">
+  <script src="src/opening.js?v=20261229.6"></script>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="star" viewBox="0 0 32 32">
       <path fill="currentColor" stroke="none" d="M16 0C18 13 19 14 32 16C19 18 18 19 16 32C14 19 13 18 0 16C13 14 14 13 16 0Z"/>
@@ -74,7 +77,7 @@
         <div class="intro-text">
           <p class="eyebrow">Software Engineer <span></span> AI &amp; Data</p>
           <h1>Nikhil<br><span class="space"> </span>Simha<span>.</span></h1>
-          <p class="pitch">This is my space. <em>I never stop building.</em></p>
+          <p class="pitch">I build AI. <em>I test its limits.</em></p>
           <div class="actions">
             <a class="pill primary" href="#work">View my work <svg class="down"><use href="#arrow"/></svg></a>
             <a class="social" aria-label="Nikhil on GitHub" href="https://github.com/Nikhilsimha31" target="_blank" rel="noopener"><svg><use href="#git"/></svg></a>
@@ -181,6 +184,11 @@
             <svg class="route-map" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true">
               <path d="M50 40 C83 13 118 30 150 40 S225 68 250 40 C306 55 304 127 250 140 C213 163 177 151 150 140 S85 117 50 140"/>
               <path pathLength="1" d="M50 40 C83 13 118 30 150 40 S225 68 250 40 C306 55 304 127 250 140 C213 163 177 151 150 140 S85 117 50 140"/>
+              <g class="traveller" transform="translate(50 40)">
+                <circle r="7.5" fill="currentColor" opacity=".16"/>
+                <circle r="4" fill="currentColor" opacity=".5"/>
+                <circle r="2.2" fill="white"/>
+              </g>
             </svg>
               <button aria-controls="milestone-0" aria-current="step"><i><canvas width="256" height="256" aria-hidden="true"></canvas></i><span>2023 <b>University</b></span></button>
               <button aria-controls="milestone-1"><i><canvas width="256" height="256" aria-hidden="true"></canvas></i><span>2025 <b>NOVATHON</b></span></button>
@@ -258,6 +266,17 @@
     </section>
   </main>
   <footer id="contact">
+    <svg class="aurora" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="aurora-light">
+          <stop stop-color="#5ed6ff" stop-opacity="0"/>
+          <stop offset=".34" stop-color="#38ffe2"/>
+          <stop offset=".56" stop-color="#779eff"/>
+          <stop offset=".75" stop-color="#be80fe"/>
+          <stop offset="1" stop-color="#f78ccf"/>
+        </linearGradient>
+      </defs>
+    </svg>
     <div class="wrap">
       <p class="eyebrow">05 / Contact</p>
       <h2>Let’s talk<span>.</span></h2>
@@ -277,7 +296,7 @@
   </footer>
   <dialog id="world" aria-labelledby="world-title">
     <div class="world-shell">
-      <div class="world-sky" aria-hidden="true"><div class="world-disc"></div></div>
+      <div class="world-sky" aria-hidden="true"><canvas class="world-system"></canvas><div class="world-disc"><canvas class="surface"></canvas></div></div>
       <button class="circle close" aria-label="Return to skill orbit" autofocus><svg><use href="#cross"/></svg></button>
       <div class="world-story">
         <p class="eyebrow"></p>

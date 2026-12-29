@@ -108,9 +108,10 @@ html.still{scroll-behavior:auto}
 
 /* Continuous opening. The sticky sky shares one scroll track with the copy. */
 header:after{position:absolute;bottom:0;left:0;width:100%;content:"";height:1px;background:linear-gradient(90deg,#629bff,#b6e3ff);transform:scaleX(var(--read,0));transform-origin:left}
-.intro{background:#02050c;isolation:isolate;position:relative;--screen:max(640px,100svh)}
-.space-stage{position:sticky;top:0;height:var(--screen);margin-bottom:calc(-1 * var(--screen));overflow:hidden;pointer-events:none;isolation:isolate}
+.intro{background:#02050c;isolation:isolate;overflow:clip;position:relative;--screen:max(640px,100svh)}
+.space-stage{position:sticky;top:0;height:var(--screen);overflow:hidden;pointer-events:none;isolation:isolate}
 .horizon{position:absolute;inset:-1%;transform-origin:65% 70%;background:linear-gradient(0deg,#030710bb,transparent 13%,#05112336 40%,#04132638),url(../public/horizon.webp) center bottom/100% 100% no-repeat}
+.opening{margin-top:calc(-1 * var(--screen))}
 .intro:after{content:"";position:absolute;inset:auto 0 0;height:13svh;background:linear-gradient(transparent,var(--bg));pointer-events:none}
 .opening,.story-frame{position:relative;min-height:var(--screen);padding:100px 0;display:flex;align-items:center;pointer-events:none;scroll-margin-top:-74px}
 .story-frame:has(:focus-visible),.opening:has(:focus-visible){opacity:1!important}
@@ -148,8 +149,8 @@ header:after{position:absolute;bottom:0;left:0;width:100%;content:"";height:1px;
 .projects article{min-width:0}
 .project-link .cover{transform-origin:bottom;transform:perspective(900px) translateY(calc(56px * var(--lift,0))) rotateX(calc(17deg * var(--lift,0)));opacity:calc(1 - var(--lift,0) * .8)}
 .orrery{--phase:calc(1 - var(--orbit,1))}
-.sky-map{transform:scale(calc(1 - .31 * var(--phase))) rotate(calc(var(--phase) * -72deg))}
-[data-skill] i{transform:scale(calc(1 - var(--phase) * .6))}
+.orrery{transform:scale(calc(1 - .22 * var(--phase))) rotate(calc(var(--phase) * -24deg))}
+[data-skill] i{transform:scale(calc(1 - var(--phase) * .24))}
 .skill-detail{transform:translateY(calc(38px * (1 - var(--orbit,1))))}
 .awards{position:relative;perspective:1300px;gap:3.5vw}
 .awards button{--lean:-4deg;--turn:0;background:#f6f2e8;padding:clamp(6px,.8vw,15px);padding-bottom:42px;border-radius:3px;box-shadow:0 15px 38px #0009;transform-origin:left bottom;transform:perspective(1300px) rotateX(calc(65deg * var(--turn))) rotateZ(calc(var(--lean) + 6deg * var(--turn)));height:clamp(210px,22vw,390px);transition:scale .4s var(--ease)}

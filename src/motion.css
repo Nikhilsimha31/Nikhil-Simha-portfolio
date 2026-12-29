@@ -1,0 +1,125 @@
+/* The canvas is decorative. Input immediately reveals the live page below. */
+#ignition{position:fixed;inset:0;width:100%;height:100%;z-index:50;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+  .arriving .intro-text>*,.arriving .bar,.arriving .lower{animation:emerge .72s var(--ease) 1.52s backwards}
+  .arriving .intro-text h1{animation-delay:1.58s}
+  .arriving .pitch{animation-delay:1.69s}
+  .arriving .actions,.arriving .lower{animation-delay:1.76s}
+  .arriving .horizon{animation:rise .95s var(--ease) 1.5s backwards}
+  .arriving .stage{animation:resolve .91s var(--ease) 1.39s backwards}
+  .arrived .intro-text>*{animation:none}
+  @keyframes emerge{from{opacity:0;translate:0 21px;filter:blur(6px)}}
+  @keyframes rise{from{opacity:0;translate:0 7%}}
+  @keyframes resolve{from{scale:.55;filter:blur(12px);opacity:0}}
+  .pitch em{background-image:linear-gradient(100deg,#80f6ff,#a0acff,#ffa1d7,#fff,#ffa1d7,#a0acff,#80f6ff);background-size:230% 100%;animation:shift-spectrum 7s ease-in-out alternate infinite}
+  @keyframes shift-spectrum{to{background-position:100% 0}}
+  .rail button[aria-current] i:before{content:"";position:absolute;inset:21%;border:1px solid var(--tint);border-radius:50%;animation:radiate 2.8s ease-out infinite}
+  @keyframes radiate{0%{scale:.15;opacity:0}25%{opacity:.7}100%{scale:2.25;opacity:0}}
+  .events article.active small{animation:readout .56s var(--ease)}
+  @keyframes readout{from{letter-spacing:.23em;opacity:.2;translate:0 6px}}
+  .cover .tracer{filter:drop-shadow(0 0 5px currentColor)}
+  .project-link .cover{transition:rotate .45s var(--ease);rotate:var(--axis,1 0 0) var(--tilt,0deg)}
+  .project-link .cover.tracking{transition-duration:.15s}
+  .project-link .cover:before{background:radial-gradient(circle at var(--mx,50%) var(--my,50%),currentColor,transparent 42%),radial-gradient(currentColor .8px,transparent 1px) center/15px 15px;opacity:.12}
+  .actions .primary{position:relative;overflow:hidden}
+  .actions .primary:after{content:"";position:absolute;inset:-50% -20%;background:linear-gradient(104deg,transparent 42%,#fff8,transparent 58%);translate:-95% 0;animation:flare-pass 7s ease-in-out 2s infinite}
+  @keyframes flare-pass{0%,72%{translate:-95% 0}93%,100%{translate:95% 0}}
+  [data-skill] i{background-size:100% 100%,200% 100%,100% 100%;animation:spin-bands 14s linear infinite}
+  @keyframes spin-bands{to{background-position:0 0,200% 0,0 0}}
+  .field-note a{display:inline-block;transition:translate .28s var(--ease)}
+  .field-note a:hover{translate:4px -2px}
+}
+
+/* There is room around the lit hemisphere for four companions. */
+.world-shell{background:radial-gradient(ellipse at 17% 47%,#17133499,transparent 54%),#03050c}
+.world-sky{right:auto;width:47%;background:
+  radial-gradient(ellipse at 40% 53%,color-mix(in srgb,var(--hue) 17%,transparent),transparent 71%),
+  radial-gradient(ellipse at 17% 20%,#46468326,transparent 53%)}
+.world-system{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.world-disc{width:min(70%,62svh);top:50%;left:48%;translate:-50% -50%;pointer-events:auto;cursor:grab;touch-action:pan-y pinch-zoom}
+.world-disc:not(.rendered):after{transform:rotate(var(--rotation,0rad))}
+.world-disc.dragging{cursor:grabbing}
+.world-disc .surface{position:absolute;width:100%;height:100%;inset:0;border-radius:50%;pointer-events:none;display:none}
+.world-disc.rendered .surface{display:block}
+.world-disc.rendered:after{display:none}
+.world-disc.rendered{background:var(--hue);box-shadow:0 0 1px 1px var(--hue),0 0 20px color-mix(in srgb,var(--hue) 35%,transparent),0 0 100px color-mix(in srgb,var(--hue) 19%,transparent)}
+[data-world="1"] .world-disc:before{z-index:1;left:-17%;width:134%;height:19%;rotate:-24deg;box-sizing:border-box;border-width:2px;opacity:.8}
+.world-story{width:min(44vw,740px)}
+.world-shell .close{z-index:3;background-color:#070918aa;backdrop-filter:blur(10px)}
+.world-ask{white-space:nowrap}
+.world-ask:hover svg{rotate:90deg}
+.world-ask svg{transition:rotate .55s var(--ease)}
+@media(max-width:800px){
+  .world-shell{--sky-height:clamp(174px,30svh,320px);padding-top:var(--sky-height);background:linear-gradient(180deg,#0b0b24,#03050c 45%)}
+  .world-sky{width:100%;height:var(--sky-height);background:radial-gradient(ellipse at 50% 46%,color-mix(in srgb,var(--hue) 23%,transparent),transparent 72%)}
+  .world-sky:after{display:none}
+  .world-disc{left:50%;top:50%;width:min(42vw,23svh,235px)}
+  .world-story{width:100%}
+  .world-story h2{margin:7px 0 14px}
+  .world-story .skill-tags{margin-top:14px}
+  .world-nav{gap:10px}
+  .world-shell .close{top:max(12px,env(safe-area-inset-top));right:14px;width:42px;height:42px}
+}
+@media(max-width:370px){
+  .world-nav{gap:7px}.world-ask{padding-inline:12px}
+}
+@media(max-height:510px) and (min-width:550px){
+  .world-shell{display:grid;align-items:center;padding:42px 5% 36px}
+  .world-sky{width:40%;height:100%;right:auto}
+  .world-disc{left:49%;width:min(67%,57svh)}
+  .world-story{width:55vw}
+  .world-story h2{font-size:34px;margin-block:6px 16px}
+  .world-story .skill-tags,.field-note,.world-nav{margin-top:13px}
+  .field-note{padding-top:12px}
+  .field-note p{font-size:16px;margin:6px 0 10px}
+  .world-story .eyebrow{padding-right:42px}
+}
+@media(prefers-reduced-motion:reduce){
+  .cover .tracer{display:none}
+}
+
+@media(min-width:801px) and (max-height:780px){
+  .world-shell{padding-block:58px}
+  .world-story h2{font-size:clamp(42px,min(5.5vw,9svh),70px);margin-block:14px 22px}
+  .field-note{padding-top:18px;margin-top:22px}
+  .world-nav{margin-top:24px}
+}
+@media(max-width:549px) and (max-height:760px){
+  .world-shell{--sky-height:clamp(148px,27svh,204px);padding-bottom:20px}
+  .world-disc{width:min(40vw,20svh)}
+  .world-story h2{font-size:clamp(30px,8.6vw,39px)}
+  .world-story .skill-tags{gap:6px}
+  .field-note{margin-top:16px;padding-top:14px}
+  .field-note p{font-size:16px;line-height:1.47;margin:9px 0 13px}
+  .world-nav{margin-top:18px}
+}
+/* Hold the shape of the orbital paths while their light travels. */
+.route-map .traveller{color:#b6ffff;stroke:none;filter:drop-shadow(0 0 4px currentColor)}
+.route-map path+path{transition:stroke .45s ease}
+#world::backdrop{backdrop-filter:none;background:transparent}
+#world.returning{pointer-events:none}
+#contact{position:relative;isolation:isolate;overflow:clip}
+.aurora{width:89%;height:80%;position:absolute;inset:0 -13% auto auto;stroke:url(#aurora-light);stroke-width:1;pointer-events:none;z-index:-1;opacity:.66;mask-image:linear-gradient(90deg,transparent 4%,#000 70%)}
+.aurora g{transform-origin:center}
+@media(max-width:800px){.aurora{width:98%;height:54%;right:-30%;opacity:.47}}
+@media(prefers-reduced-motion:no-preference){
+  #world[open]{animation:space-in .32s ease-out both}
+  @keyframes space-in{from{opacity:0}}
+  .world-sky{transition:background-color .55s ease}
+  .world-disc{transition:box-shadow .6s ease}
+  .world-story .skill-tags button{transition:background .3s,color .28s,border-color .28s,translate .26s var(--ease),scale .28s var(--ease)}
+  .skill-tags button:active,.world-nav button:active,.journey-controls button:active{scale:.94}
+  .world-nav .circle,.journey-controls .circle{transition:scale .32s var(--ease),background .3s,border-color .32s}
+  .aurora g{animation:current 13s ease-in-out infinite alternate}
+  .aurora g:nth-of-type(2){animation-duration:17s;animation-delay:-8s}
+  .aurora g:last-of-type{animation-duration:10s;animation-delay:-4s}
+  @keyframes current{from{transform:translate(-4%,-7%) scaleY(.84) rotate(-4deg)}to{transform:translate(6%,5%) scaleY(1.12) rotate(6deg)}}
+  #contact .enter+.email{animation:emerge .66s var(--ease) .11s backwards}
+  #contact .enter~.end>*{animation:emerge .68s var(--ease) .17s backwards}
+  #contact .end a:nth-child(3){animation-delay:.23s}
+  #contact .end a:nth-child(4){animation-delay:.29s}
+  #contact .end a:last-child{animation-delay:.35s}
+  .aurora:not(.in-frame) g,.history:not(.in-frame) .rail canvas,.history:not(.in-frame) .rail i:before,
+  .system:not(.in-frame) :is(.sun,.satellite b,[data-skill] i),.projects:not(.in-frame) :is(.cover svg,.cover path),
+  body:has(dialog[open]) :is(.aurora g,.rail canvas,.cover svg,.cover path,.satellite b,[data-skill] i){animation-play-state:paused}
+}

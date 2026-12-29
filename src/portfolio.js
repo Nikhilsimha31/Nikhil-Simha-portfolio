@@ -22,17 +22,24 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('focusin',e=>{if(!header.contains(e.target)) toggleMenu(false)});
 matchMedia('(min-width:801px)').addEventListener('change',()=>toggleMenu(false));
 const links=$$('nav a');
+let scrollFrame=0, lastLink;
 function scrollState(){
+  scrollFrame=0;
+  const height=document.documentElement.scrollHeight;
+  const end=scrollY+innerHeight>=height-4;
+  const current=end?links.at(-1):links.filter(link=>$(link.hash).getBoundingClientRect().top<innerHeight*.38).pop();
   header.classList.toggle('solid',scrollY>25);
-  document.documentElement.style.setProperty('--read',scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight));
-  const current=links.filter(link=>$(link.hash).getBoundingClientRect().top<innerHeight*.38).pop();
-  const end=scrollY+innerHeight>=document.documentElement.scrollHeight-4;
-  for (const link of links) {
-    if (link===(end?links.at(-1):current)) link.setAttribute('aria-current','location');
-    else link.removeAttribute('aria-current');
-  }
+  header.style.setProperty('--read',scrollY/Math.max(1,height-innerHeight));
+  if(current===lastLink)return;
+  lastLink?.removeAttribute('aria-current');
+  current?.setAttribute('aria-current','location');
+  lastLink=current;
 }
-addEventListener('scroll',scrollState,{passive:true});
+function requestScroll(){
+  if(!scrollFrame)scrollFrame=requestAnimationFrame(scrollState);
+}
+addEventListener('scroll',requestScroll,{passive:true});
+addEventListener('resize',requestScroll);
 scrollState();
 const reveal=new IntersectionObserver(entries=>{
   for(const entry of entries) if(entry.isIntersecting) {
@@ -82,6 +89,11 @@ let active=0;
 function viewPhoto(idx){
   active=(idx+photoFrames.length)%photoFrames.length;
   const img=$('#photos img');
+  if(photos.open && !quiet.matches){
+    img.animate([{opacity:.3,scale:.965,translate:(idx<0||idx<Number(img.dataset.index)?'-':'')+'24px 0'},
+      {opacity:1,scale:1,translate:'0 0'}],{duration:420,easing:'cubic-bezier(.22,.75,.25,1)'});
+  }
+  img.dataset.index=active;
   img.src=photoFrames[active].src;
   img.alt=photoFrames[active].alt;
   $('.caption span').textContent=captions[active]+' / '+(active===2?'2025':'2026');
@@ -122,3 +134,86 @@ $('.copy').onclick=async()=>{
   copyTimer=setTimeout(()=>status.textContent='',3500);
 };
 
+
+// Move light along each project's own illustration. Offscreen SVG timelines
+// sleep, and keyboard users get the same emphasis as pointer users.
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const covers=$$('.project-link .cover');
+const inView=new Set();
+function playCover(cover){
+  const svg=cover.querySelector('svg');
+  if(quiet.matches||!inView.has(cover)||document.hidden)svg.pauseAnimations?.();
+  else svg.unpauseAnimations?.();
+}
+const watchCovers=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+    if(entry.isIntersecting)inView.add(entry.target);
+    else inView.delete(entry.target);
+    playCover(entry.target);
+  }
+});
+covers.forEach((cover,index)=>{
+  const svg=cover.querySelector('svg');
+  const tracks=svg.querySelectorAll('path');
+  const ns='http://www.w3.org/2000/svg';
+  for(const n of [[0,3,6],[11,20,29],[13,26,40]][index]){
+    const dot=document.createElementNS(ns,'circle');
+    dot.setAttribute('r',index===1?'2.8':'3.2');
+    dot.setAttribute('class','tracer');
+    dot.setAttribute('fill','#fff');
+    const motion=document.createElementNS(ns,'animateMotion');
+    motion.setAttribute('path',tracks[n].getAttribute('d'));
+    motion.setAttribute('dur',(index===2?7+n*.12:3+n*.034)+'s');
+    motion.setAttribute('repeatCount','indefinite');
+    motion.setAttribute('begin','-'+(n*.17+.35)+'s');
+    dot.append(motion);
+    svg.append(dot);
+  }
+  watchCovers.observe(cover);
+  function level(){
+    cover.style.removeProperty('--tilt');
+    cover.classList.remove('tracking');
+  }
+  cover.addEventListener('pointermove',e=>{
+    if(quiet.matches||e.pointerType==='touch')return;
+    const box=cover.getBoundingClientRect();
+    const x=(e.clientX-box.left)/box.width,y=(e.clientY-box.top)/box.height;
+    cover.classList.add('tracking');
+    cover.style.setProperty('--axis',[(.5-y),x-.5,0].join(' '));
+    cover.style.setProperty('--tilt',Math.hypot(x-.5,y-.5)*12+'deg');
+    cover.style.setProperty('--mx',x*100+'%');
+    cover.style.setProperty('--my',y*100+'%');
+  });
+  cover.addEventListener('pointerleave',level);
+  cover.addEventListener('pointercancel',level);
+  quiet.addEventListener('change',level);
+});
+quiet.addEventListener('change',()=>covers.forEach(playCover));
+document.addEventListener('visibilitychange',()=>covers.forEach(playCover));
+
+// Draw three long ribbons just once. The compositor moves them at different
+// speeds behind the contact links. Keep the paths out of the reading order.
+const aurora=$('.aurora');
+const ns='http://www.w3.org/2000/svg';
+for(let band=0;band<3;band++){
+  const group=document.createElementNS(ns,'g');
+  for(let i=0;i<24;i++){
+    const path=document.createElementNS(ns,'path');
+    const p=i/23, drift=p*1.8+band*.67;
+    let d='';
+    for(let j=0;j<=128;j++){
+      const u=j/128;
+      const y=238+32*band-103*u+42*Math.sin(u*8+drift)+
+        90*Math.cos(8*u-3.5+p*2.5+band*.64)+24*Math.sin(17*u-drift)+p*58;
+      d+=(j?'L':'M')+(u*1000).toFixed(1)+' '+y.toFixed(1);
+    }
+    path.setAttribute('d',d);
+    path.setAttribute('opacity',String(.12+.56*Math.sin(p*Math.PI)**2));
+    group.append(path);
+  }
+  aurora.append(group);
+}
+const watchMotion=new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries)target.classList.toggle('in-frame',isIntersecting);
+});
+$$('.aurora,.history,.system,.projects').forEach(el=>watchMotion.observe(el));

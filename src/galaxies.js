@@ -13,6 +13,37 @@
   let active=-1, requested=null, frame=0;
   const clamp=x=>Math.max(0,Math.min(1,x));
 
+  // Calibrate distance along the curved path once. Its middle bend is
+  // longer than the other legs, so equal fractions miss the galaxies.
+  const course=root.querySelector('.route-map path'), marker=root.querySelector('.traveller');
+  const arc=course.getTotalLength?.();
+  const stopsAt=[0,1,2,3,4,5].map(i=>i/5);
+  let trail=0,lastTime=0,trailFrame=0,goal=0;
+  if(arc){
+    const centers=[[50,40],[150,40],[250,40],[250,140],[150,140],[50,140]];
+    const distances=centers.map(()=>Infinity);
+    for(let n=0;n<=360;n++){
+      const p=course.getPointAtLength(arc*n/360);
+      centers.forEach(([x,y],j)=>{
+        const d=(p.x-x)**2+(p.y-y)**2;
+        if(d<distances[j]){distances[j]=d;stopsAt[j]=n/360}
+      });
+    }
+  }
+  function trace(now){
+    trailFrame=0;
+    const dt=Math.max(0,Math.min(64,now-lastTime));
+    trail=(!lastTime||reduced.matches||Math.abs(goal-trail)<.00025)
+      ?goal:trail+(goal-trail)*(1-Math.exp(-dt/55));
+    lastTime=now;
+    root.style.setProperty('--progress',trail);
+    if(arc){
+      const p=course.getPointAtLength(arc*trail);
+      marker.setAttribute('transform',`translate(${p.x} ${p.y})`);
+    }
+    if(trail!==goal)trailFrame=requestAnimationFrame(trace);
+  }
+
   // Bake the star clusters once. Rotating these small textures in their own
   // tilted planes keeps the spiral arms moving without redrawing 48k stars.
   function spiral(canvas,color,index){
@@ -76,7 +107,8 @@
     const t=i===count-1?0:clamp(-distances[i]/Math.max(1,distances[i+1]-distances[i]));
     const step=i+t;
     select(Math.round(step));
-    root.style.setProperty('--progress',step/(count-1));
+    goal=stopsAt[i]+t*((stopsAt[i+1]??1)-stopsAt[i]);
+    if(!trailFrame && (lastTime===0 || trail!==goal))trailFrame=requestAnimationFrame(trace);
     if(requested!==null && Math.abs(distances[requested])<1.5)requested=null;
   }
   function schedule(){if(!frame)frame=requestAnimationFrame(update)}

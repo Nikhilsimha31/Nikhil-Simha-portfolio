@@ -55,6 +55,10 @@ body:has(dialog[open]) .pip-launch,body:has(.jumping,header.open) .pip-launch{vi
 #astra-title{line-height:1}
 #prompts{max-height:19dvh;overflow:auto}
 .chat-bar .beacon{flex:none}
+@media(min-width:801px){
+  header.solid ~ .pip-launch{right:clamp(8px,1.1vw,24px);padding:5px}
+  header.solid ~ .pip-launch span{display:none}
+}
 @media(max-width:800px){
   .pip-launch{right:14px;bottom:max(14px,env(safe-area-inset-bottom));padding:5px}
   .pip-launch span{display:none}

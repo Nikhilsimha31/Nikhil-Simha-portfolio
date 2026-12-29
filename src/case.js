@@ -45,7 +45,7 @@
   update();
 
   // All three instruments use the same 600-unit drawing plane. Motion follows
-  // the reader's exact position between the first and last chapter.
+  // the scroll position with a short, frame-rate-independent ease.
   const track = $('.case-track');
   const sections = [...track.querySelectorAll('section')];
   const canvas = $('canvas');
@@ -55,7 +55,7 @@
   const {PI,cos,sin,exp} = Math;
   const tau = 2*PI;
   const clamp = n => Math.min(1,Math.max(0,n));
-  let phase=0, time=0, last=0, frame=0, dirty=true, visible=true;
+  let phase=0, target=0, time=0, last=0, frame=0, dirty=true, visible=true;
   function point(x,y,size,opacity){
     ctx.globalAlpha=clamp(opacity);
     ctx.fillRect(x-size*.5,y-size*.5,size,size);
@@ -111,6 +111,7 @@
     }
     node(0,-52*sin(phase*tau),9);
   }
+  const curve=new Float32Array(189);
   function pulse(){
     ctx.rotate(-.17-.34*phase);
     orbit(196,196,0,.15);
@@ -118,6 +119,7 @@
     const beat = x=>-120*exp(-((x/12)**2))+66*exp(-(((x-21)/13)**2))-
       35*exp(-(((x-61)/25)**2))+23*exp(-(((x+18)/8)**2));
     const peak = 180*(phase-.5);
+    for(let m=0;m<curve.length;m++)curve[m]=beat((m/188-.5)*500-peak);
     for(let k=0;k<44;k++){
       ctx.beginPath();
       const a=tau*k/44;
@@ -125,7 +127,7 @@
         const u=m/188, x=(u-.5)*500;
         const angle=a+x*(.021+phase*.018)+time*.94;
         const width=(33+43*sin(u*tau+time*.41)**2)*(1-.58*phase);
-        const y=sin(PI*u)*(beat(x-peak)+width*sin(angle));
+        const y=sin(PI*u)*(curve[m]+width*sin(angle));
         ctx.lineTo(x,y);
         if(m%4===0)point(x,y,1.3+cos(angle),.32);
       }
@@ -163,13 +165,15 @@
     if(dirty){
       const top=track.getBoundingClientRect().top;
       const distance=sections[2].offsetTop-sections[0].offsetTop;
-      phase=reduced.matches ? .5 : clamp(-top/Math.max(1,distance));
+      target=reduced.matches ? .5 : clamp(-top/Math.max(1,distance));
       const root=document.documentElement;
       root.style.setProperty('--read',clamp(scrollY/Math.max(1,root.scrollHeight-innerHeight)));
       dirty=false;
     }
     if(!ctx||!visible)return;
-    time+=reduced.matches?0:Math.min(.05,(now-last)*.001);
+    const dt=reduced.matches?0:Math.max(0,Math.min(.065,(now-last)*.001));
+    phase=!last||reduced.matches||now-last>210?target:phase+(target-phase)*(1-exp(-dt*14));
+    time+=dt;
     last=now;
     ctx.setTransform(canvas.width/600,0,0,canvas.height/600,canvas.width/2,canvas.height/2);
     ctx.clearRect(-300,-300,600,600);

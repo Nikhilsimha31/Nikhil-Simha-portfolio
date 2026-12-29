@@ -19,18 +19,19 @@
   const smooth=n=>n*n*(3-2*n);
   function journey(){
     layoutDirty=false;
+    // Read geometry together, before any transforms invalidate styles.
     const skillsTop=system.getBoundingClientRect().top;
-    const atlas=progress((innerHeight-skillsTop)/Math.max(innerHeight*.88,1));
+    const tops=work.map(el=>el.getBoundingClientRect().top);
+    const photoTop=journal.getBoundingClientRect().top;
+    const pictures=snapshots.map(el=>photoTop+el.offsetTop);
+    const atlas=progress((innerHeight-skillsTop)/Math.max(innerHeight*.50,1));
     system.style.setProperty('--orbit',paused?1:smooth(atlas));
     work.forEach((el,i)=>{
-      const y=el.getBoundingClientRect().top;
-      const step=progress((innerHeight-y-i*20)/Math.max(160,innerHeight*.42));
+      const step=progress((innerHeight-tops[i]-i*20)/Math.max(160,innerHeight*.42));
       el.style.setProperty('--lift',paused?0:1-smooth(step));
     });
-    const photoTop=journal.getBoundingClientRect().top;
     snapshots.forEach((el,i)=>{
-      const y=photoTop+el.offsetTop;
-      const step=progress((innerHeight-y-i*18)/Math.max(190,innerHeight*.55));
+      const step=progress((innerHeight-pictures[i]-i*18)/Math.max(190,innerHeight*.55));
       el.style.setProperty('--turn',paused?0:1-smooth(step));
     });
   }
@@ -47,7 +48,7 @@
     size:random()**4,phase:random()*tau,warm:random()<.42
   }));
   let w,h,density,raf=0,elapsed=0,last=0,px=0,py=0,tx=0,ty=0;
-  let meteors=[], nextMeteor=.9;
+  let meteors=[], nextMeteor=.9, thrust=0;
   function resize(){
     layoutDirty=true;
     w=innerWidth; h=innerHeight;
@@ -108,14 +109,16 @@
   }
   function paint(now){
     raf=0;
-    const dt=paused?0:Math.min(.05,(now-last)*.001);
+    const dt=paused?0:pick((now-last)*.001,0,.065);
     last=now; elapsed+=dt;
     if(layoutDirty)journey();
     const noise=Math.abs(scrollY-lastScroll);
     scrollEnergy=Math.min(1,scrollEnergy*Math.exp(-dt*6)+noise*.003);
     lastScroll=scrollY;
     px+=(tx-px)*(1-Math.exp(-dt*3));py+=(ty-py)*(1-Math.exp(-dt*3));
-    let intensity=paused?0:Math.max(burst,scrollEnergy*.48);
+    const speed=Math.max(burst,scrollEnergy*.48);
+    thrust=paused?0:thrust+(speed-thrust)*(1-Math.exp(-dt*(speed>thrust?17:8)));
+    let intensity=thrust;
     burst*=Math.exp(-dt*3.2);
     let jump=0;
     if(transition){
@@ -137,7 +140,7 @@
     }
     if(jump>.01)tunnel(jump);
     ctx.globalAlpha=1;
-    const amount=Math.floor(density+(stars.length-density)*intensity);
+    const amount=Math.ceil(density+(stars.length-density)*intensity);
     const lens=Math.max(w,h)*.6;
     for(let i=0;i<amount;i++){
       const star=stars[i];
@@ -147,12 +150,13 @@
       const x=(star.x+px*.012)*distance,y=(star.y+py*.012)*distance;
       const sx=x+w*.5,sy=y+h*.5;
       if(sx<0||sy<0||sx>w||sy>h)continue;
-      const alpha=(.21+.13*Math.sin(star.phase+elapsed*1.4)+star.size*.38)*Math.min(1,(1.03-depth)*5);
+      const fade=i<density?1:progress((amount-i)/60);
+      const alpha=fade*(.21+.13*Math.sin(star.phase+elapsed*1.4)+star.size*.38)*Math.min(1,(1.03-depth)*5);
       const size=(.38+star.size*1.05)*Math.min(1.7,.65/depth);
       ctx.globalAlpha=Math.min(1,alpha*(.82+intensity));
       const color=star.warm?'#ffd09b':'#dceaff';
       if(intensity>.035){
-        const trail=depth/(depth+.27*intensity);
+        const trail=depth/(depth+.27*(intensity-.035));
         ctx.beginPath();ctx.moveTo(w/2+x*trail,h/2+y*trail);ctx.lineTo(sx,sy);
         ctx.strokeStyle=color;ctx.lineWidth=size;ctx.stroke();
       }else{

@@ -7,7 +7,7 @@ header:before{content:"";position:absolute;inset:0 0 auto;height:2px;transform-o
 .brand{margin-right:auto}
 .bar .pill{padding:10px 18px}
 .bar .pill:hover,.options button:hover{border-color:var(--accent)}
-.case-track{--frame:100svh;position:relative;isolation:isolate}
+.case-track{--frame:100svh;position:relative;isolation:isolate;overflow:clip}
 .instrument{position:sticky;top:0;height:var(--frame);margin-bottom:calc(-1 * var(--frame));pointer-events:none;display:grid;grid-template-columns:minmax(0,1fr);overflow:clip;align-items:center;
   background:linear-gradient(#05070c88,#05070cce 80%,#05070c),url(../public/horizon.webp) center/cover}
 canvas{max-width:100%;width:min(50vw,82svh,870px);aspect-ratio:1;justify-self:end;margin-right:max(1vw,50vw - 840px);height:auto;

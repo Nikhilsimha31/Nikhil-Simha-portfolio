@@ -61,11 +61,23 @@ function* sculpture(count, variant) {
   let offsets=[], height=0, end=0, phase=0, weight=[1,0,0], flight=0;
   let frame=0, last=0, clock=0, impulse=0, dive=0, diveStart=null, currentPoster=0;
   let targetX=0, targetY=0, x=0, y=0, visible=true, dirty=true;
-  let hovering=false, aimX=0, aimY=0;
+  let hovering=false, aimX=0, aimY=0, cursorX=0, cursorY=0;
+  let goal=0, first=true;
+  // Smooth the sculpture only. Native scrolling, linked sections and the
+  // text masks stay exactly under the user's finger.
+  function follow(dt,snap){
+    const delta=goal-phase;
+    phase=snap||Math.abs(delta)<.0004 ? goal : phase+delta*(1-Math.exp(-dt*16));
+    weight=[Math.max(0,1-phase),1-Math.abs(1-phase),Math.max(0,phase-1)];
+    flight=motion.matches?0:Math.sin(Math.PI*phase)**2;
+    const shift=motion.matches?Number(Math.round(phase)===1):weight[1];
+    stage.style.setProperty('--slide',(-47*shift)+'vw');
+  }
   let render, preparing=false, lost=false;
   const clamp=v=>Math.max(0,Math.min(1,v));
   const ease=v=>v*v*(3-2*v);
   function measure(){
+    first=true;
     offsets=slides.map(el=>el.offsetTop);
     end=intro.offsetHeight;
     height=stage.parentElement.offsetHeight;
@@ -77,19 +89,18 @@ function* sculpture(count, variant) {
     const pos=-intro.getBoundingClientRect().top;
     const i=pos<offsets[1]?0:1;
     const fraction=clamp((pos-offsets[i])/Math.max(1,offsets[i+1]-offsets[i]));
-    phase=i+ease(clamp((fraction-.1)/.8));
-    weight=[Math.max(0,1-phase),1-Math.abs(1-phase),Math.max(0,phase-1)];
+    goal=i+ease(clamp((fraction-.1)/.8));
     const reduced=motion.matches;
-    const active=Math.round(phase);
+    const active=Math.round(goal);
     const mobile=compact.matches;
     const exit=clamp((pos-offsets[2])/Math.max(1,end-offsets[2]));
-    flight=reduced?0:Math.sin(Math.PI*phase)**2;
-    const shift=reduced?Number(active===1):weight[1];
-    stage.style.setProperty('--slide',(-47*shift)+'vw');
-    stage.style.setProperty('--swell',reduced?1:(1+(mobile?-.18:.19)*flight+.28*exit));
-    stage.style.opacity=reduced?1:1-.23*flight-.6*exit;
+    if(first || !render || reduced)follow(0,true);
+    first=false;
+    const passing=reduced?0:Math.sin(Math.PI*goal)**2;
+    stage.style.setProperty('--swell',reduced?1:(1+(mobile?-.18:.19)*passing+.28*exit));
+    stage.style.opacity=reduced?1:1-.23*passing-.6*exit;
     stage.style.setProperty('--plasma',['#17489b','#077f80','#683abc'][active]);
-    ground.style.transform=reduced?'none':`translate3d(0,${phase*3}%,0) scale(${1+phase*.065})`;
+    ground.style.transform=reduced?'none':`translate3d(0,${goal*3}%,0) scale(${1+goal*.065})`;
     slides.forEach((slide,j)=>{
       const d=Math.abs(pos-offsets[j])/Math.max(1,slide.offsetHeight);
       const alpha=reduced?1:clamp((.62-d)/.41);
@@ -126,7 +137,7 @@ function* sculpture(count, variant) {
       uniform float t, size, energy, scatter, flight, phase;
       uniform vec2 pointer, cursor;
       uniform float dive;
-      varying mediump float brightness;
+      varying mediump float brightness, spark;
       mat2 turn(float a) {return mat2(cos(a),sin(a),-sin(a),cos(a));}
       void main(){
         vec4 p = weights.x*knot + weights.y*ring + weights.z*loopForm;
@@ -139,6 +150,21 @@ function* sculpture(count, variant) {
         p.xy *= turn(.095*t);
         p.yz *= turn(.22*sin(t*.33)+pointer.y);
         p.xz *= turn(t*.26+pointer.x);
+        // A few particles peel off the knot to form two inclined comet
+        // trails. The same 3D projection and pointer field affect both.
+        spark=0.;
+        if(dust.z>.486){
+          float strand=step(0.,dust.y);
+          float lag=pow(dust.x+.5,2.6);
+          float angle=t*(.71+.24*strand)+phase*2.4+strand*3.14-lag*1.44;
+          vec3 orbit=vec3(cos(angle),sin(angle),0.)*(.84-.075*strand);
+          orbit.yz*=turn(1.22-.32*strand+.1*sin(t*.45));
+          orbit.xy*=turn(-.54+strand*1.38+.18*sin(.28*t)+phase*.45);
+          orbit.xy+=vec2(abs(dust.y)-.25,(dust.z-.493)*37.)*(.018+lag*.085);
+          p.xyz=orbit;
+          p.w=(.05+.42*pow(1.-lag,3.))*(.72+.23*orbit.z);
+          spark=(1.-lag)*(strand+.5);
+        }
         vec2 delta = p.xy-cursor;
         float local = 1.-smoothstep(.02,.52,length(delta));
         float expansion = scatter*(.16+local)+.46*flight;
@@ -150,16 +176,17 @@ function* sculpture(count, variant) {
         float shimmer = 1.0+.27*sin(t*1.5+p.y*7.+p.z*5.);
         brightness = p.w*pow(max(.16,.93+p.z),2.)*energy*shimmer*(1.-.32*expansion);
         gl_Position = vec4(p.xy,0.,1.);
-        gl_PointSize = max(1.0,(1.54+max(p.z,0.)*.56)*size);
+        gl_PointSize = max(1.0,(1.54+max(p.z,0.)*.56+spark*.6)*size);
       }
     `);
     shader(gl.FRAGMENT_SHADER,`
       precision mediump float;
-      varying mediump float brightness;
+      varying mediump float brightness, spark;
       uniform vec3 tint;
       void main(){
         vec2 q = gl_PointCoord*2.-1.;
-        gl_FragColor=vec4(tint*brightness*max(0.,1.-dot(q,q)),1.);
+        vec3 glow=mix(tint,vec3(1.5,.65,1.16),smoothstep(.5,1.4,spark));
+        gl_FragColor=vec4(glow*brightness*max(0.,1.-dot(q,q)),1.);
       }
     `);
     gl.linkProgram(program);
@@ -188,19 +215,35 @@ function* sculpture(count, variant) {
     const time=uniform('t'),mix=uniform('weights'),pointer=uniform('pointer'),tint=uniform('tint');
     const cursor=uniform('cursor'),travel=uniform('dive');
     const spread=uniform('scatter'),passing=uniform('flight'),sequence=uniform('phase');
+    let energy=1, density=1, targetDensity=1, budget=0, samples=0;
+    const power=uniform('energy');
     function fit(){
       const side = Math.min(Math.round(stage.clientWidth*Math.min(devicePixelRatio,small?1.65:2)),small?900:1450);
       canvas.width = canvas.height = side;
       gl.viewport(0,0,side,side);
       gl.uniform1f(uniform('size'),side/760);
-      gl.uniform1f(uniform('energy'),.86*195000/count*Math.min(1,(side/480)**2));
+      energy=.86*195000/count*Math.min(1,(side/480)**2);
     }
     new ResizeObserver(() => {fit(); schedule(true)}).observe(stage);
     fit();
-    return () => {
+    return dt => {
+      // Samples are uniformly distributed. Reduce draw cost after sustained
+      // slow frames, then bring detail back gradually when there is headroom.
+      if(dt>0 && dt<.16 && !diveStart){
+        budget+=dt;
+        samples++;
+        if(budget>.85){
+          const fps=samples/budget;
+          if(fps<46)targetDensity=Math.max(.44,targetDensity*.8);
+          else if(fps>56)targetDensity=Math.min(1,targetDensity+.06);
+          samples=budget=0;
+        }
+      }
+      density+=(targetDensity-density)*(1-Math.exp(-dt*3));
+      gl.uniform1f(power,energy/density);
       gl.uniform1f(spread,impulse);
       gl.uniform1f(travel,dive);
-      gl.uniform2f(cursor,aimX,aimY);
+      gl.uniform2f(cursor,cursorX,cursorY);
       gl.uniform1f(passing,flight);
       gl.uniform1f(sequence,phase);
       gl.uniform1f(time,clock);
@@ -208,7 +251,7 @@ function* sculpture(count, variant) {
       gl.uniform2f(pointer,x,y);
       gl.uniform3fv(tint,colors[0].map((_,i)=>weight.reduce((sum,w,j)=>sum+colors[j][i]*w,0)));
       gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.drawArrays(gl.POINTS,0,count);
+      gl.drawArrays(gl.POINTS,0,Math.round(count*density));
       stage.classList.add('live');
     };
   }
@@ -216,13 +259,18 @@ function* sculpture(count, variant) {
     frame=0;
     if(dirty)scrub();
     if(!render || motion.matches || lost || !visible)return;
-    const dt=Math.min(.05,(now-last)/1000);last=now;
+    const elapsed=(now-last)/1000;
+    const dt=Math.min(.065,Math.max(0,elapsed));last=now;
+    if(phase!==goal) follow(dt,elapsed>.21);
+    const glide=1-Math.exp(-dt*25);
+    cursorX+=(aimX-cursorX)*glide;
+    cursorY+=(aimY-cursorY)*glide;
     clock+=dt;
     x+=(targetX-x)*(1-Math.exp(-dt*4));
     y+=(targetY-y)*(1-Math.exp(-dt*4));
     impulse+=((hovering?1:0)-impulse)*(1-Math.exp(-dt*(hovering?9:5)));
     dive=diveStart===null?0:ease(clamp((now-diveStart)/720));
-    render();
+    render(Math.max(0,elapsed));
     schedule();
   }
   function schedule(){
@@ -247,6 +295,7 @@ function* sculpture(count, variant) {
     aimX=2*(event.clientX-box.left)/box.width-1;
     aimY=1-2*(event.clientY-box.top)/box.height;
     if(!hovering){
+      if(impulse<.01){cursorX=aimX;cursorY=aimY}
       hovering=true;
       stage.classList.add('repelling');
       stage.dispatchEvent(new Event('scatter'));

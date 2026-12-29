@@ -6,7 +6,7 @@ header .launch:hover{border-color:#74e8ff}
 header .jump-mark{color:#ff95e2}
 header .bar .brand svg{color:#edf3ff}
 .intro h1 span:last-child{color:#ff8bca}
-.pitch em{background:var(--spectrum);color:transparent;background-clip:text;font-weight:700}
+.pitch em{text-shadow:none;background:var(--spectrum);color:transparent;background-clip:text;font-weight:700}
 .actions .primary:hover{background:#b7eaff}
 #work{--accent:#fb97d5}
 #skills{--accent:#67ecd4}
@@ -15,7 +15,7 @@ header .bar .brand svg{color:#edf3ff}
 #skills:focus{outline:none}
 footer{padding-bottom:max(112px,env(safe-area-inset-bottom))}
 .scatter{cursor:pointer;inset:8%;width:84%;height:84%}
-.scatter span{top:99%;opacity:.74;translate:-50% 0}
+.scatter span{top:101%;opacity:.92;text-shadow:0 0 6px #020311,0 0 10px #020311;translate:-50% 0}
 .scatter:hover span{color:white}
 .stage:not(.live) .poster{animation:slow-turn 32s linear infinite;transition:scale .65s,filter .65s,opacity .4s}
 .stage:not(.live).repelling .poster{filter:blur(1.5px) contrast(1.4);scale:1.13}
@@ -25,13 +25,16 @@ footer{padding-bottom:max(112px,env(safe-area-inset-bottom))}
 @media(max-width:1100px){.launch kbd{display:none}}
 @media(max-width:800px){header .launch{margin-left:auto}}
 @media(max-width:740px),(max-aspect-ratio:4/5){
-  .scatter span{top:97%;font-size:9px}
+  .scatter span{top:102%;font-size:9px;text-shadow:0 1px 5px #010312,0 0 9px #010312}
   .lower{bottom:24px}
   .opening,.story-frame{padding-bottom:94px}
 }
 /* Orbit and interactive skill selectors */
-.orbit-hint{color:#c0c7dc;font-size:clamp(16px,1.28vw,22px);margin-bottom:36px}
-#skills h2{margin-bottom:20px}
+.orbit-hint{color:#c0c7dc;font-size:clamp(16px,1.28vw,22px);margin-bottom:18px}
+#skills{scroll-margin-top:calc(24px - clamp(85px,9vw,170px))}
+#skills h2{margin-block:12px;font-size:clamp(44px,min(6.4vw,8.8svh),104px)}
+@media(max-width:600px){#skills{scroll-margin-top:-54px}}
+@media(min-width:801px){.system .orrery{width:min(100%,79svh);justify-self:center}}
 #skills:after{background:radial-gradient(ellipse 42% 48% at 25% 56%,#2f196955,transparent)}
 .orrery{touch-action:pan-y pinch-zoom;max-height:87svh}
 [data-skill]{min-height:44px;min-width:50px;gap:7px;text-shadow:0 0 6px #010514,0 2px 4px #000}
@@ -72,9 +75,11 @@ footer{padding-bottom:max(112px,env(safe-area-inset-bottom))}
   repeating-linear-gradient(12deg,transparent 0 1%,#fff1 1.1%,#03051d11 1.33%);mask-image:radial-gradient(at 30% 34%,black,transparent 69%);background-size:160% 100%;animation:bands 25s alternate infinite ease-in-out}
 @keyframes bands{to{background-position:100% 20%}}
 [data-world="1"] .world-disc:before{content:"";position:absolute;left:-28%;width:156%;height:20%;top:42%;rotate:-29deg;border-radius:50%;border:3px solid var(--hue);box-shadow:0 5px 0 #a6daff7a,0 12px 0 #a6daff38,0 14px 0 #a6daff55;mask-image:linear-gradient(black 50%,transparent 51%),linear-gradient(90deg,black 16%,transparent 18% 82%,black 84%);transform:rotate(180deg)}
-[data-world="2"] .world-disc{filter:hue-rotate(-8deg);rotate:-21deg}
-[data-world="3"] .world-disc{rotate:31deg}
-[data-world="4"] .world-disc{rotate:-8deg}
+/* Tilt the cloud bands only. The flight path stays in screen coordinates. */
+[data-world="2"] .world-disc{filter:hue-rotate(-8deg)}
+[data-world="2"] .world-disc:after{rotate:-21deg}
+[data-world="3"] .world-disc:after{rotate:31deg}
+[data-world="4"] .world-disc:after{rotate:-8deg}
 .world-story{position:relative;width:min(46vw,720px);margin-left:auto}
 .world-story h2{font-size:clamp(47px,min(6vw,10svh),95px);line-height:1;margin:18px 0 32px;letter-spacing:-.065em;text-wrap:balance}
 .field-note{margin-top:30px;padding-top:26px;border-top:1px solid var(--line)}
@@ -138,7 +143,7 @@ footer{padding-bottom:max(112px,env(safe-area-inset-bottom))}
 @media(max-width:800px){
   .journey{display:block}
   .atlas{top:70px;min-height:0;padding:14px 0 12px;background:linear-gradient(#080a19 88%,#080a19f5);box-shadow:0 14px 20px #070917bf;z-index:1;border-bottom:1px solid var(--line)}
-  .atlas:before{content:"";position:absolute;inset:0 -8vw;background:inherit;z-index:-1}
+  .atlas:before{content:"";position:absolute;inset:0 calc(50% - 50vw);background:inherit;z-index:-1}
   .atlas h2{font-size:clamp(28px,5.8vw,42px);margin:0}
   .atlas .eyebrow{display:none}
   .journey-controls{position:absolute;right:0;top:10px;margin:0;gap:9px}
@@ -158,10 +163,10 @@ footer{padding-bottom:max(112px,env(safe-area-inset-bottom))}
   .atlas h2{font-size:25px}
   .journey-controls{gap:7px}
   .rail b{display:block}
-  .rail span{top:61%}
+  .rail button span{top:61%}
   .rail button i{width:62%}
 }
-@media(max-height:630px){
+@media(max-height:488px){
   .atlas{position:relative;top:auto;min-height:0}
   .events article{min-height:80svh;scroll-margin-top:0}
 }
@@ -176,3 +181,33 @@ footer{padding-bottom:max(112px,env(safe-area-inset-bottom))}
   .journey-controls{margin-top:5px}
 }
 @media(max-height:400px){.atlas{position:relative;top:auto}}
+
+@media(min-height:489px) and (max-height:630px) and (max-width:800px){
+  .rail{height:140px}
+  .atlas{padding-bottom:8px}
+  .events article{scroll-margin-top:214px;padding:28px 0}
+  .events .year{font-size:52px;margin:8px 0}
+  .events p{font-size:15px;line-height:1.46;margin-top:10px}
+}
+@media(max-width:365px) and (max-height:630px){
+  .intro{--screen:max(603px,100svh)}
+  .actions{gap:6px;margin-top:14px}
+  .actions .primary{padding-inline:12px}
+  .actions .social{width:34px}
+  .intro .pitch{margin-top:10px}
+  .world-story h2{font-size:32px}
+}
+@media(max-width:365px) and (min-height:555px) and (max-height:630px){
+  .opening .lower{bottom:max(24px,calc(var(--screen) - 100svh + 16px))}
+}
+@media(max-width:800px){
+  header.solid .launch{margin-right:54px}
+  header.solid ~ .pip-launch{inset:13px calc(5.5% + 39px) auto auto;padding:3px}
+  header.solid ~ .pip-launch .pip-face{width:38px;height:38px}
+}
+@media(max-width:365px){
+  header.solid .launch{padding-inline:10px;font-size:10px;gap:4px}
+}
+@media(max-width:800px) and (max-height:560px) and (min-width:550px) and (orientation:landscape){
+  header.solid ~ .pip-launch{top:8px}
+}

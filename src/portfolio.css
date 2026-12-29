@@ -186,3 +186,12 @@ dialog[open]{animation:reveal .4s var(--ease)}
   *,*:before,*:after{animation:none!important;transition:none!important}
 }
 [hidden]{display:none!important}
+
+/* The same transition joins the home page and each detailed project. */
+@media(prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  ::view-transition-old(root){animation:depart .36s ease-in both}
+  ::view-transition-new(root){animation:arrive .55s var(--ease) both}
+  @keyframes depart{to{opacity:0;transform:scale(1.07)}}
+  @keyframes arrive{from{opacity:0;transform:scale(.966)}}
+}

@@ -70,7 +70,11 @@
   const panel=select('#world'), disc=panel.querySelector('.world-disc');
   const detail=select('.skill-detail'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const introTags=detail.querySelector('.skill-tags'), insideTags=panel.querySelector('.skill-tags');
-  const note=panel.querySelector('.field-note');
+  const note=panel.querySelector('.field-note'),story=panel.querySelector('.world-story');
+  const hover=matchMedia('(hover: hover)');
+  const easeOut='cubic-bezier(.18,.78,.24,1)';
+  let orbitRate=1,returning=null;
+  function cancelMotion(el){el.getAnimations?.().forEach(a=>a.cancel())}
   let current=0, focus=0, spin=0, frame=0, last=0, visible=false;
   const num=i=>String(i+1).padStart(2,'0');
   // On a shared clock the planets keep their angular separation. The
@@ -89,9 +93,11 @@
   function loop(now){
     frame=0;
     if(!visible||reduced.matches||document.hidden||document.querySelector('dialog[open]'))return;
-    const aiming=matchMedia('(hover: hover)').matches && orbit.querySelector('button:hover');
-    if(!aiming&&!orbit.querySelector('button:focus-visible')){
-      spin+=Math.min(50,now-last)*.000143;
+    const aiming=(hover.matches && orbit.querySelector('button:hover'))||orbit.querySelector('button:focus-visible');
+    const dt=Math.min(50,now-last);
+    orbitRate+=((aiming?0:1)-orbitRate)*(1-Math.exp(-dt/(aiming?65:250)));
+    if(orbitRate>.001){
+      spin+=dt*.000143*orbitRate;
       orbitAt(spin);
     }
     last=now;
@@ -127,8 +133,10 @@
     detail.querySelector('.enter-planet').firstChild.textContent='Explore '+planet.short+' ';
     tags(introTags,planet,false);
   }
-  function read(i){
+  function read(i,entering=false){
+    const direction=i>focus?1:-1;
     focus=i;
+    cancelMotion(note);
     const [title,project,description]=worlds[current].notes[i];
     const [label,link]=projects[project];
     insideTags.querySelectorAll('button').forEach((btn,j)=>btn.setAttribute('aria-pressed',i===j));
@@ -138,12 +146,19 @@
     a.textContent=label+' ↗';
     a.href=link.replace('index.html#','#');
     a.onclick=()=>{if(link.startsWith('index.html#'))panel.close()};
-    if(!reduced.matches)note.animate([{opacity:.25,translate:'0 10px'},{opacity:1,translate:'0 0'}],{duration:300});
+    if(!reduced.matches&&!entering){
+      note.animate([{opacity:.26,translate:(direction*15)+'px 4px'},{opacity:1,translate:'0 0'}],
+        {duration:370,easing:easeOut});
+    }
   }
   function visit(i,tag=0){
     const wasOpen=panel.open;
     const planet=worlds[i];
-    disc.getAnimations?.().forEach(animation=>animation.cancel());
+    if(returning)return;
+    const dir=(i-current+worlds.length)%worlds.length===1?1:-1;
+    panel.dataset.direction=wasOpen?String(dir):'';
+    const from=wasOpen&&!reduced.matches?getComputedStyle(disc).transform:'none';
+    cancelMotion(disc);cancelMotion(story);
     const origin=planets[i].querySelector('i').getBoundingClientRect();
     if(current!==i)preview(i);
     current=i;
@@ -155,24 +170,55 @@
     tags(insideTags,planet,true);
     if(!wasOpen)panel.showModal();
     panel.scrollTop=0;
-    read(tag);
+    read(tag,true);
+    panel.dispatchEvent(new Event('world-change'));
     if(reduced.matches)return;
-    // Fly from the planet's actual screen coordinates into its atmosphere.
+    if(wasOpen){
+      // Keep the surface in view while dawn crosses it. Direction is shared
+      // with the shader and follows the previous / next control.
+      disc.animate([{transform:from},{transform:`translateX(${dir*3}%) scale(.92)`,offset:.42},
+        {transform:'none'}],{duration:640,easing:'ease-in-out'});
+      story.animate([{opacity:.22,translate:(dir*28)+'px 0'},{opacity:1,translate:'0 0'}],
+        {duration:460,easing:easeOut});
+      return;
+    }
+    // Enter from the planet's actual position and settle without a hard cut.
+    disc.animate([{transform:atOrbit(origin),easing:'cubic-bezier(.48,.02,.2,1)'},
+      {transform:'scale(1.24)',offset:.61,easing:'cubic-bezier(.25,.02,.12,1)'},{transform:'none'}],
+      {duration:970});
+    story.animate([{opacity:0,translate:'0 24px'},{opacity:1,translate:'0 0'}],
+      {duration:510,delay:285,fill:'backwards',easing:easeOut});
+  }
+  function atOrbit(origin){
     const end=disc.getBoundingClientRect();
+    if(origin.bottom<0||origin.top>innerHeight)return 'scale(.55)';
     const dx=origin.left+origin.width/2-end.left-end.width/2;
     const dy=origin.top+origin.height/2-end.top-end.height/2;
-    const scale=origin.width/Math.max(1,end.width);
-    const outside=origin.bottom<0||origin.top>innerHeight;
-    const from=wasOpen||outside?'translateX(-25%) scale(1.7)':`translate(${dx}px,${dy}px) scale(${scale})`;
-    const duration=wasOpen?600:1050;
-    disc.animate([{transform:from},{transform:'translate(15%,8%) scale(2.5)',offset:.53},{transform:'none'}],
-      {duration,easing:'cubic-bezier(.45,0,.16,1)'});
-    panel.querySelector('.world-story').animate([{opacity:0,translate:'0 30px'},{opacity:1,translate:'0 0'}],
-      {duration:450,delay:duration*.46,fill:'backwards',easing:'ease-out'});
+    return `translate(${dx}px,${dy}px) scale(${origin.width/Math.max(1,end.width)})`;
   }
+  function leave(){
+    if(returning)return;
+    if(reduced.matches || !disc.getAnimations){panel.close();return}
+    const from=getComputedStyle(disc).transform;
+    cancelMotion(story);cancelMotion(disc);
+    const target=planets[current].querySelector('i').getBoundingClientRect();
+    const timing={duration:480,easing:'cubic-bezier(.46,.02,.2,1)',fill:'forwards'};
+    disc.animate([{transform:from},{transform:atOrbit(target)}],timing);
+    story.animate([{opacity:1},{opacity:0,translate:'0 10px'}],{duration:210,fill:'forwards'});
+    panel.classList.add('returning');
+    returning=panel.animate([{opacity:1},{opacity:.92,offset:.36},{opacity:0}],timing);
+    returning.onfinish=()=>panel.close();
+  }
+  panel.addEventListener('cancel',event=>{event.preventDefault();leave()});
+  panel.addEventListener('close',()=>{
+    returning?.cancel();
+    returning=null;
+    panel.classList.remove('returning');
+    cancelMotion(disc);cancelMotion(story);
+  });
   planets.forEach((el,i)=>el.onclick=()=>visit(i));
   detail.querySelector('.enter-planet').onclick=()=>visit(current);
-  panel.querySelector('.close').onclick=()=>panel.close();
+  panel.querySelector('.close').onclick=leave;
   panel.querySelector('.next').onclick=()=>visit((current+1)%worlds.length);
   panel.querySelector('.prev').onclick=()=>visit((current+worlds.length-1)%worlds.length);
   panel.addEventListener('keydown',event=>{

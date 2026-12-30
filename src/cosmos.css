@@ -174,10 +174,19 @@ footer{background:linear-gradient(#05070c 3%,transparent 75%,#05070c99),url(../p
   .awards article:last-child button{aspect-ratio:1.48;height:auto}
 }
 @media(max-width:740px),(max-aspect-ratio:4/5){
-  .intro{--screen:max(655px,100svh)}
-  .opening,.story-frame{padding-top:calc(var(--screen)*.51);padding-bottom:80px;flex-direction:column;align-items:flex-start;justify-content:center;gap:0}
-  .horizon{background-size:auto,auto 100%;background-position:center bottom,76% bottom}
-  .stage{transform:translate3d(-50%,-50%,0) scale(var(--swell,1));left:51%;top:30%;width:min(94vw,calc(var(--screen)*.455),530px)}
+  /* Keep just the sculpture pinned. The two stories flow underneath
+     in reading order without waiting for another full viewport. */
+  .intro{--stacked:1;--screen:100svh;--lens:clamp(226px,49svh,540px);
+    background:linear-gradient(transparent 88%,#02050c),url(../public/horizon.webp) 76% top/auto var(--screen) no-repeat,#02050c}
+  .space-stage{height:var(--lens);z-index:2;background:linear-gradient(#02050c calc(100% - 22px),transparent)}
+  .horizon{display:none}
+  .opening{margin-top:calc(-1 * var(--lens));padding-top:calc(var(--lens) + 8px)}
+  .story-frame{min-height:0;padding:36px 0;scroll-margin-top:calc(var(--lens) - 74px)}
+  .story-frame:last-child{min-height:calc(var(--screen) - var(--lens));justify-content:flex-start}
+  .intro:after{height:5svh}
+  .opening,.story-frame{flex-direction:column;align-items:flex-start;gap:0}
+  .opening{padding-bottom:80px;justify-content:center}
+  .stage{transform:translate3d(-50%,-50%,0) scale(var(--swell,1));left:50%;top:calc(50% + 20px);width:min(93vw,calc(var(--lens) - 88px),495px)}
   .story-copy,#about .story-copy{margin:0;width:100%}
   .story-copy h2{font-size:clamp(36px,min(10vw,6svh),68px);margin:14px 0}
   .story-copy h2 br{display:none}
@@ -201,15 +210,18 @@ body{overflow-x:clip}
 .awards article,.awards button{min-width:0}
 .awards button img{position:absolute;inset:clamp(6px,.8vw,15px) 0 auto;margin:auto;width:calc(100% - clamp(12px,1.6vw,30px));height:calc(100% - 42px - clamp(6px,.8vw,15px))}
 @media(max-width:740px),(max-aspect-ratio:4/5){
-  .opening,.story-frame{mask-image:linear-gradient(transparent var(--edge,-100px),black calc(var(--edge,-100px) + 5svh))}
-  .opening:has(:focus-visible),.story-frame:has(:focus-visible){mask-image:none}
-  .intro :is(a,button):focus-visible{scroll-margin-top:47svh}
+  .intro :is(a,button):focus-visible{scroll-margin-top:var(--lens)}
   footer h2{font-size:clamp(53px,18vw,95px)}
 }
 @media(max-height:560px) and (min-width:550px) and (orientation:landscape){
-  .intro{--screen:max(430px,100svh)}
+  .intro{--stacked:0;--screen:max(344px,100svh);background:#02050c}
+  .intro .space-stage{height:var(--screen);background:none;z-index:auto}
+  .horizon{display:block}
+  .opening{margin-top:calc(-1 * var(--screen))}
+  .intro .story-frame{min-height:var(--screen);scroll-margin-top:-74px;justify-content:flex-start}
+  .opening .lower{bottom:6px}
   .bar,.solid .bar{height:62px}
-  .opening,.story-frame{padding:72px 0 56px;mask-image:none;flex-direction:row;align-items:center;justify-content:start}
+  .opening,.story-frame{padding:70px 0 38px;flex-direction:row;align-items:center;justify-content:start}
   .stage{left:74%;top:49%;width:min(46vw,84svh);transform:translate3d(calc(-50% + var(--slide,0px)),-50%,0) scale(var(--swell,1))}
   .intro-text{width:53%}
   .story-copy{width:50%}
@@ -217,7 +229,7 @@ body{overflow-x:clip}
   .story-copy h2{font-size:clamp(30px,4.5vw,46px);margin:10px 0}
   .story-copy h2 br,.intro h1 br{display:none}
   .intro h1 .space{display:inline}
-  .intro h1{font-size:7.5vw}
+  .intro h1{font-size:min(7.5vw,16svh)}
   .intro .eyebrow{font-size:10px;gap:7px;margin:0 0 14px}
   .intro .eyebrow:before{width:16px}
   .story-copy>p:not(.eyebrow),.pitch,.story-copy a{font-size:15px;line-height:1.4}
@@ -225,5 +237,5 @@ body{overflow-x:clip}
   .primary{padding:11px 14px;gap:9px;font-size:14px}
   .actions{gap:6px}
   .lower{bottom:7px}
-  .scatter span{display:none}
+  .scatter span{font-size:9px}
 }

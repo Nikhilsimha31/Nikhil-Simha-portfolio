@@ -62,3 +62,63 @@ footer{background:linear-gradient(#05070c,transparent),url(../public/horizon.web
 }
 .project-ask{color:var(--accent);font-size:15px;margin-top:20px;padding:10px 0}
 .project-ask:hover{text-decoration:underline;text-underline-offset:5px}
+@media(max-width:800px),(max-height:560px){
+  .experiment .sample{overflow-wrap:anywhere;font-size:14px}
+  .bar{height:62px;gap:10px;font-size:13px}
+  .bar a{display:flex;align-items:center;min-height:44px;white-space:nowrap}
+  .bar .pill{padding:8px 11px}
+  .brand svg{width:36px}
+  .lab{padding-block:44px 84px}
+  .read,.text-link,.project-ask{min-height:44px}
+  footer{padding-bottom:95px}
+}
+@media(max-width:600px) and (min-height:561px){
+  .case-track{--frame:100svh;--lens:clamp(206px,39svh,340px)}
+  .case-track section{min-height:0;padding:28px 0 48px}
+  .case-track section:first-child{min-height:var(--frame);padding-top:var(--lens)}
+  .case-track section:last-child{min-height:calc(var(--frame) - var(--lens))}
+  .case-track section:not(:first-child){scroll-margin-top:calc(var(--lens) - 74px)}
+  .instrument{padding-top:60px;background:linear-gradient(#05070c calc(100% - 15px),transparent)}
+  canvas{width:calc(var(--lens) - 62px)}
+}
+@media(max-width:600px) and (min-height:561px){.case-track{--compact:1}}
+
+/* A single travelling signal shows which branch the input selected. */
+.signal{display:none;width:100%;height:auto;overflow:visible;margin-top:18px;color:var(--accent);stroke-width:1.6}
+[data-result] .signal{display:block}
+.signal .wire{stroke:#ffffff28;stroke-dasharray:3 5}
+.signal .branch{opacity:.36;color:#b5c1de}
+.signal .source,.signal circle,.signal text{stroke:none;fill:currentColor}
+.signal text{font:17px Mono,monospace}
+.signal .branch path{opacity:0}
+[data-result=pass] .signal .pass,[data-result=review] .signal .review{opacity:1;color:var(--accent)}
+[data-result=review] .signal .review{color:#fdabcc}
+[data-case=aarogya] [data-result=pass] .signal .pass{color:#8ae4ce}
+:where([data-case=aarogya]) .signal .branch{opacity:0}
+[data-result=pass] .pass path,[data-result=review] .review path{opacity:1}
+[data-result] .response{margin-top:16px}
+#chart{position:relative;--glow:#ffbc87}
+#chart[data-mode=rain]{--glow:#78dfff}
+#chart i{background:linear-gradient(var(--glow),transparent 150%);border-top:2px solid var(--glow)}
+#chart:before{position:absolute;content:"";height:7px;width:7px;border-radius:50%;background:var(--glow);box-shadow:0 0 12px var(--glow);top:calc(100% + 5px);left:calc((100% + 2%)*var(--month,0)/12 + 3.25%);translate:-50% 0;transition:left .28s var(--ease)}
+@media(prefers-reduced-motion:no-preference){
+  [data-result=pass] .pass path[pathLength],[data-result=review] .review path[pathLength]{stroke-dasharray:1;animation:route-draw .65s var(--ease)}
+  [data-result=pass] .pass circle,[data-result=review] .review circle{transform-box:fill-box;transform-origin:center;animation:confirm .48s .35s backwards}
+  @keyframes route-draw{from{stroke-dashoffset:1}}
+  @keyframes confirm{0%{scale:.1}50%{scale:1.65}100%{scale:1}}
+}
+@media(max-width:370px){.signal text{font-size:19px}}
+
+@media(max-width:800px),(max-height:560px){
+  header{background:#05070cf7;box-shadow:0 1px #ffffff12}
+  .bar{padding-right:52px}
+  .pip-launch{right:5.5%;top:9px;bottom:auto;width:44px;height:44px;padding:2px}
+  .pip-launch .pip-face{width:38px;height:38px}
+  .pip-launch span{display:none}
+  .experiment input:focus-visible{outline-offset:0}
+}
+@media(max-width:365px){
+  .bar{gap:6px;font-size:12px}
+  .bar .pill{padding:6px 9px}
+  .brand svg{width:32px}
+}

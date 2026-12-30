@@ -64,3 +64,19 @@ body:has(dialog[open]) .pip-launch,body:has(.jumping,header.open) .pip-launch{vi
   .pip-launch span{display:none}
   .pip-launch .pip-face{width:42px;height:42px}
 }
+#astra{max-height:var(--visible-height,100dvh);bottom:calc(var(--keyboard,0px) + 12px);height:min(650px,var(--visible-height,100dvh) - 24px)}
+#messages{min-height:0}
+#astra.short .privacy,#astra.short #prompts{display:none}
+#astra.short .chat-bar{padding-block:5px}
+#astra.short .compose{padding-block:6px}
+#astra.short #messages{padding-block:10px}
+@media(max-width:600px),(max-height:510px){
+  #astra{bottom:var(--keyboard,0px);height:min(90dvh,var(--visible-height,100dvh))}
+  #astra.short{height:var(--visible-height,100dvh);border-radius:0}
+  .chat-bar{padding:10px 12px;gap:8px}
+  .chat-bar .close,.chat-bar .reset{min-width:44px;height:44px;display:grid;place-items:center}
+  .compose button[type=submit]{width:44px;height:44px}
+  .compose form{padding-block:4px}
+  #prompts{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+  #prompts button{white-space:nowrap;min-height:40px}
+}

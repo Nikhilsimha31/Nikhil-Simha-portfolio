@@ -12,15 +12,22 @@
   const series = [[12,13,16,19,22,26,29,28,24,20,16,13],[48,32,25,17,34,95,151,128,103,71,53,34]];
   const months = 'January February March April May June July August September October November December'.split(' ');
   const payloads = [{features:[0,1,0]}, {}, {features:'unknown'}];
+  function signal(valid){
+    const box=$('.experiment');
+    const result=valid?'pass':'review';
+    if(box.dataset.result!==result)box.dataset.result=result;
+  }
   function update(){
     if(project === 'triage'){
       const threshold = Number($('#threshold').value);
+      signal(threshold<=86);
       $('#minimum').textContent = threshold + '%';
       $('.response').textContent = threshold <= 86
         ? 'Route to account support. The score meets the threshold.'
         : 'Send for human review. The score falls below the threshold.';
     }else if(project === 'aarogya'){
       const request = payloads[choice];
+      signal(Array.isArray(request.features));
       $('#request').textContent = JSON.stringify(request);
       $('.response').textContent = !('features' in request)
         ? '400 · Missing the features field.'
@@ -30,6 +37,8 @@
     }else{
       const i = Number($('#month').value)-1;
       const samples = series[choice];
+      $('#chart').style.setProperty('--month',i);
+      $('#chart').dataset.mode=choice?'rain':'heat';
       $('#reading').textContent = months[i]+' · '+samples[i]+(choice?' mm':' °C');
       [...$('#chart').children].forEach((bar,j) => {
         bar.style.height = 100*samples[j]/Math.max(...samples)+'%';
@@ -54,6 +63,7 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const {PI,cos,sin,exp} = Math;
   const tau = 2*PI;
+  const light=Math.min(innerWidth,innerHeight)<560 || (navigator.hardwareConcurrency||8)<=4;
   const clamp = n => Math.min(1,Math.max(0,n));
   let phase=0, target=0, time=0, last=0, frame=0, dirty=true, visible=true;
   function point(x,y,size,opacity){
@@ -91,7 +101,7 @@
           52*sin(u*tau+phase*tau)*sin(u*PI);
         return [x,y];
       };
-      for(let j=0;j<10;j++){
+      for(let j=0;j<10;j+=light?2:1){
         ctx.beginPath();
         for(let m=0;m<=74;m++){
           const u=m/74, [x,y]=route(u);
@@ -100,7 +110,7 @@
         ctx.globalAlpha=.07+j*.012;
         ctx.stroke();
       }
-      for(let j=0;j<260;j++){
+      for(let j=0;j<260;j+=light?2:1){
         const u=(j/260+.065*time+phase*.61+k*.13)%1;
         const [x,y]=route(u);
         point(x,y+sin(j*93.4+time)*sin(j*4.4)*24,1.1+j%4*.5,.34+.3*cos(j*4.8));
@@ -120,7 +130,7 @@
       35*exp(-(((x-61)/25)**2))+23*exp(-(((x+18)/8)**2));
     const peak = 180*(phase-.5);
     for(let m=0;m<curve.length;m++)curve[m]=beat((m/188-.5)*500-peak);
-    for(let k=0;k<44;k++){
+    for(let k=0;k<44;k+=light?2:1){
       ctx.beginPath();
       const a=tau*k/44;
       for(let m=0;m<=188;m++){
@@ -141,7 +151,7 @@
     ctx.rotate(.32-.8*phase);
     orbit(187,187,0,.32);
     orbit(205,205,0,.1);
-    for(let row=0;row<=45;row++){
+    for(let row=0;row<=45;row+=light?2:1){
       const lat=(row/45-.5)*PI, radius=184*cos(lat);
       for(let j=0;j<112;j++){
         const a=tau*j/112, lon=a+time*.15+phase*4;
@@ -164,7 +174,9 @@
     frame=0;
     if(dirty){
       const top=track.getBoundingClientRect().top;
-      const distance=sections[2].offsetTop-sections[0].offsetTop;
+      const pinned=getComputedStyle(track).getPropertyValue('--compact').trim()==='1';
+      const inset=pinned?document.querySelector('.instrument').offsetHeight:0;
+      const distance=sections[2].offsetTop-sections[0].offsetTop-inset;
       target=reduced.matches ? .5 : clamp(-top/Math.max(1,distance));
       const root=document.documentElement;
       root.style.setProperty('--read',clamp(scrollY/Math.max(1,root.scrollHeight-innerHeight)));

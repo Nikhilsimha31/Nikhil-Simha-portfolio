@@ -1,0 +1,62 @@
+#arcade{--tone:#6beaff}
+#arcade .launch-sky,#arcade canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#arcade .launch-sky{z-index:-2;background:#04081b url(../public/orion.webp) center/cover}
+#arcade:before{position:absolute;content:"";inset:0;pointer-events:none;background:linear-gradient(90deg,#030515f5 0%,#030515d9 28%,transparent 64%);z-index:-1}
+#arcade h2{font-weight:700;letter-spacing:-.08em;font-size:clamp(64px,min(8.6vw,15svh),162px);line-height:.94;margin:24px 0 24px -.047em}
+#arcade em{color:#b7caff;-webkit-text-fill-color:transparent;-webkit-background-clip:text;background:linear-gradient(110deg,#84faff 1%,#a4baff 43%,#f5a2ff 95%);background-clip:text;font-style:normal}
+.brief{font-size:clamp(16px,1.34vw,22px);line-height:1.55;letter-spacing:-.02em;max-width:37ch;color:#d1d9ef}
+.ride-cta,.ride-link{display:inline-flex;align-items:center;justify-content:center;gap:16px;padding:15px 25px;border-radius:50px;background:#a7efff;color:#041221;font-weight:700;letter-spacing:-.02em;transition:transform .26s var(--ease),box-shadow .3s,background .3s}
+.ride-cta{background:var(--tone);box-shadow:0 6px 32px #48dcff1c}
+.ride-cta:hover,.ride-link:hover{transform:translateY(-3px);box-shadow:0 0 30px #59dbff44}
+.ride-cta svg{stroke-width:2}
+/* Portfolio launch scene */
+.actions .ride-link{color:#f3f5ff;background:#16162ca3;border-color:#a99fff8f;gap:10px;font-size:16px;padding:16px 21px;white-space:nowrap}
+.actions .ride-link svg{color:#c8bdff;width:23px;height:22px}
+.actions .ride-link:hover{border-color:#adf7ff;background:#102043}
+.actions .ride-link:hover svg{transform:rotate(-15deg);color:var(--tone,#99edff)}
+#arcade{isolation:isolate;position:relative;overflow:hidden;display:flex;align-items:center;min-height:580px;min-height:clamp(560px,86svh,980px);padding-block:75px;background:radial-gradient(circle at 74% 42%,#163964,#06081b 46%,#030412)}
+#arcade:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(var(--bg),transparent 12%,transparent 86%,var(--bg));z-index:-1}
+#arcade .eyebrow{color:var(--tone)}
+#arcade .wrap{transform:translateY(var(--lift,0px))}
+#arcade .ride-cta{margin-top:30px}
+#arcade .ride-cta:hover svg{transform:translateX(4px)}
+#arcade .ride-cta svg{transition:transform .3s}
+@media(max-width:1120px),(max-height:550px){
+  .actions .social{display:none}
+  .actions .primary,.actions .ride-link{gap:9px;padding:12px 16px;font-size:14px;min-height:46px}
+}
+@media(max-width:719px) and (orientation:portrait){
+  #arcade{min-height:715px;min-height:clamp(685px,95svh,980px);align-items:flex-start;padding:62px 0 300px}
+  #arcade .wrap{margin-block:0}
+  #arcade:before{background:linear-gradient(#030515ee 5%,#030515a8 40%,transparent 63%)}
+  #arcade .eyebrow{font-size:10px}
+  #arcade h2{font-size:clamp(53px,15vw,80px);margin-block:17px}
+  #arcade .brief{font-size:15px}
+  #arcade .ride-cta{margin-top:21px;font-size:15px;padding:12px 18px}
+}
+@media(max-width:420px),(max-width:760px) and (orientation:landscape){
+  .actions{gap:7px}
+  .actions .primary,.actions .ride-link{padding:10px 12px;font-size:13px;gap:6px}
+  .actions .pill svg{width:18px}
+}
+@media(max-width:360px),(max-width:650px) and (orientation:landscape){
+  .actions .primary,.actions .ride-link{padding-inline:9px;font-size:12px}
+  .actions .primary svg{display:none}
+}
+@media(max-height:550px) and (orientation:landscape){
+  #arcade{min-height:370px;padding:48px 0}
+  #arcade h2{font-size:min(7vw,12vh);margin-block:14px}
+  #arcade .eyebrow{font-size:10px}
+  #arcade .brief{max-width:min(38ch,53%)}
+  #arcade .ride-cta{margin-top:14px}
+}
+.projects article{display:flex;flex-direction:column}
+.projects article>small{margin-top:auto}
+.flight-path{--planet:#b49bff;display:inline-flex;align-items:center;align-self:flex-start;gap:10px;min-height:44px;margin-top:12px;font-weight:700;font-size:15px;color:var(--planet)}
+.projects article:nth-child(2) .flight-path{--planet:#72d8ff}
+.projects article:nth-child(3) .flight-path{--planet:#60ecc5}
+.flight-path i{position:relative;width:18px;height:18px;background:radial-gradient(circle at 30% 24%,white,var(--planet) 22%,#0b1327 82%);border-radius:50%;box-shadow:0 0 16px color-mix(in srgb,var(--planet),transparent 70%)}
+.flight-path i:before{content:"";position:absolute;inset:5px -5px;border:1px solid var(--planet);transform:rotate(-30deg);border-radius:50%;transition:transform .5s}
+.flight-path:hover i:before{transform:rotate(24deg)}
+.flight-path svg{width:17px;transition:translate .3s}
+.flight-path:hover svg{translate:4px}

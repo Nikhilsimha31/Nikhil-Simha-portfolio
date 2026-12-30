@@ -42,7 +42,7 @@
       precision highp float;
       varying vec2 coord;
       uniform sampler2D grains;
-      uniform float longitude, tilt, world;
+      uniform float longitude, tilt, world, seconds;
       uniform vec3 colorNow, colorBefore;
       uniform float lastTilt, lastWorld, sweep, direction;
       mat2 turn(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
@@ -70,6 +70,11 @@
         p.xy=turn(mix(lastTilt,tilt,reveal))*p.xy;
         p.yz=turn(.18)*p.yz;
         p.xz=turn(longitude+.064*sin(p.y*12.))*p.xz;
+        vec3 land=p;
+        // Wind shear carries cloud bands faster at the equator. The
+        // archipelagos and their lights stay fixed to the crust.
+        float wind=.043*seconds*(.4+.6*cos(p.y*4.));
+        if(family<1.5 || family>3.5) p.xz=turn(wind)*p.xz;
         p.xz+=family*vec2(3.1,9.3);
         float warp=cloud(p*3.2)-.5;
         float latitude=p.y+warp*.23;
@@ -102,6 +107,21 @@
         vec3 color=base*(.075+1.06*smoothstep(-.42,.87,light));
         color+=bright*rim*(.30+.78*max(0.,light));
         color+=vec3(.86,.94,1.)*.17*pow(max(0.,dot(n,normalize(vec3(-.5,.46,.7)))),12.);
+        float night=1.-smoothstep(-.42,.18,light);
+        if(family>1.5 && family<2.5){
+          float towns=smoothstep(.74,.93,noise(land*127.));
+          float coast=1.-smoothstep(.015,.065,abs(height-.603));
+          color+=vec3(1.,.63,.21)*towns*coast*night*1.55;
+        }else if(family>2.5 && family<3.5){
+          float cracks=1.-smoothstep(.001,.016,abs(height-.458));
+          color+=vec3(1.,.23,.05)*cracks*(.4+.26*sin(2.*seconds+detail*6.))*night;
+        }else{
+          // Light curtains ripple along the magnetic poles.
+          float ribbon=abs(abs(p.y)-.76+.052*sin(8.*p.x+seconds)+warp*.15);
+          float rays=.35+.65*noise(vec3(land.xz*54.,seconds*.8));
+          color+=(1.-smoothstep(.0,.12,ribbon))*night*rays*
+            mix(tint,vec3(.28,1.,.8),.42)*.86;
+        }
         if(sweep<1.){
           float dawn=1.-smoothstep(0.,.21,abs(line));
           color=mix(color,mix(tint,vec3(1.),.62),dawn*dawn);
@@ -132,12 +152,14 @@
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,256,0,gl.RGBA,gl.UNSIGNED_BYTE,values);
     const u=name=>gl.getUniformLocation(program,name);
+    const seconds=u('seconds');
     const lon=u('longitude'),tilt=u('tilt'),kind=u('world'),tint=u('colorNow');
     const lastKind=u('lastWorld'),lastTint=u('colorBefore'),lastTilt=u('lastTilt');
     const progress=u('sweep'),way=u('direction');
     const rgb=colours.map(hex=>hex.slice(1).match(/../g).map(v=>parseInt(v,16)/255));
     return ()=>{
       gl.viewport(0,0,surface.width,surface.height);
+      gl.uniform1f(seconds,elapsed);
       gl.uniform1f(lon,spin);
       gl.uniform1f(tilt,axes[active]);
       gl.uniform1f(kind,active);
@@ -173,6 +195,50 @@
     }
     ctx.restore();
   }
+  // Two halves of the same inclined debris belt. The upper half is
+  // behind the globe and the lower half crosses the visible hemisphere.
+  const dust=planet.querySelector('.dust');
+  const rings=dust.getContext('2d');
+  const rocks=Array.from({length:860},(_,i)=>{
+    const radius=(i%4===0?1.37:1.24)+(random()-.5)*(i%4===0?.06:.14);
+    return {radius,phase:random()*tau,rate:.56/Math.pow(radius,1.5),
+      size:.4+random()**4*1.75,offset:(random()-.5)*.028};
+  });
+  let globeRadius=0;
+  function belt(){
+    if(!rings||!ctx||!globeRadius)return;
+    const end=smooth(sweep);
+    const angle=-.32+(.14*axes[active])*end+(.14*axes[previous])*(1-end);
+    const inclination=.20+Math.sin(elapsed*.25)*.043;
+    const tint=colours[active];
+    ctx.save();
+    ctx.translate(ox,oy);
+    rings.clearRect(-globeRadius*1.55,-globeRadius*1.55,globeRadius*3.1,globeRadius*3.1);
+    rings.save();
+    for(const [layer,front] of [[ctx,false],[rings,true]]){
+      layer.rotate(angle);
+      layer.strokeStyle=tint;
+      for(let i=0;i<7;i++){
+        const r=globeRadius*(1.17+i*.021);
+        layer.lineWidth=i===2?2.5:.65;
+        layer.globalAlpha=i===2?.09:.19;
+        layer.beginPath();layer.ellipse(0,0,r,r*inclination,0,front?0:Math.PI,front?Math.PI:tau);
+        layer.stroke();
+      }
+    }
+    const stride=globeRadius<120?2:1;
+    for(let i=0;i<rocks.length;i+=stride){
+      const item=rocks[i],a=item.phase+elapsed*item.rate+.22*spin;
+      const depth=Math.sin(a),x=globeRadius*item.radius*Math.cos(a);
+      const y=globeRadius*(item.radius*depth*inclination+item.offset);
+      const layer=depth>0?rings:ctx;
+      const s=item.size*Math.min(1.2,globeRadius/124)*(.92+depth*.19);
+      layer.globalAlpha=(.52+.2*Math.cos(3*a+i))*(x>0?.56:1);
+      layer.fillStyle=i%3?tint:'#ffffff';
+      layer.fillRect(x,y,s,s);
+    }
+    rings.restore();ctx.restore();
+  }
   function background(){
     ctx.clearRect(0,0,w,h);
     for(const [x,y,d,f] of stars){
@@ -182,6 +248,7 @@
       ctx.fillRect(x*w,y*h,s,s);
     }
     ctx.globalAlpha=1;
+    belt();
     const count=colours.length;
     const bodies=[];
     for(let k=0;k<4;k++){
@@ -226,6 +293,11 @@
     rx=w*.429;ry=Math.min(h*.437,w*.82);
     const res=Math.max(1,Math.min(756,Math.ceil(planet.clientWidth*density)));
     if(surface.width!==res)surface.width=surface.height=res;
+    globeRadius=planet.clientWidth*.5;
+    const extent=Math.round(res*1.55);
+    if(dust.width!==extent)dust.width=dust.height=extent;
+    const scale=extent/Math.max(1,3.1*globeRadius);
+    rings?.setTransform(scale,0,0,scale,extent/2,extent/2);
   }
   function paint(now){
     frame=0;

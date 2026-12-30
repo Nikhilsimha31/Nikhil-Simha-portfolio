@@ -10,7 +10,10 @@ function toggleMenu(open) {
 menu.onclick=()=>{
   const open=!header.classList.contains('open');
   toggleMenu(open);
-  if(open) $('nav a').focus({preventScroll:true});
+  if(open){
+    $('nav').scrollTop=0;
+    $('nav a').focus({preventScroll:true});
+  }
 };
 document.addEventListener('click',e=>{if (!menu.contains(e.target)) toggleMenu(false)});
 document.addEventListener('keydown',e=>{
@@ -20,7 +23,7 @@ document.addEventListener('keydown',e=>{
   }
 });
 document.addEventListener('focusin',e=>{if(!header.contains(e.target)) toggleMenu(false)});
-matchMedia('(min-width:801px)').addEventListener('change',()=>toggleMenu(false));
+matchMedia('(min-width:801px) and (min-height:561px), (min-width:961px)').addEventListener('change',()=>toggleMenu(false));
 const links=$$('nav a');
 let scrollFrame=0, lastLink;
 function scrollState(){
@@ -105,12 +108,29 @@ photos.addEventListener('keydown',event=>{
   if (event.key==='ArrowLeft') viewPhoto(active-1);
   if (event.key==='ArrowRight') viewPhoto(active+1);
 });
-let touchStart;
-photos.addEventListener('touchstart',e=>touchStart=e.touches[0].clientX,{passive:true});
-photos.addEventListener('touchend',e=>{
-  const delta=e.changedTouches[0].clientX-touchStart;
-  if(Math.abs(delta)>60) viewPhoto(active-Math.sign(delta));
-},{passive:true});
+// Horizontal swipes navigate only within these three surfaces. A vertical
+// pan, a pinch or a cancelled touch never turns into a navigation action.
+function swipe(area,move){
+  let start;
+  area.addEventListener('touchstart',e=>{
+    const t=e.touches[0];
+    start=e.touches.length===1 && !e.target.closest('a, input, .skill-tags, .world-nav, .caption, .close')
+      ? [t.clientX,t.clientY] : null;
+  },{passive:true});
+  area.addEventListener('touchcancel',()=>{start=null},{passive:true});
+  area.addEventListener('touchend',e=>{
+    if(!start)return;
+    const t=e.changedTouches[0],dx=t.clientX-start[0],dy=t.clientY-start[1];
+    start=null;
+    if(!e.touches.length && Math.abs(dx)>Math.max(48,Math.abs(dy)*1.7)){
+      if(e.cancelable)e.preventDefault();
+      move(-Math.sign(dx));
+    }
+  },{passive:false});
+}
+swipe(photos,dir=>viewPhoto(active+dir));
+swipe($('.world-story'),dir=>$('#world '+(dir>0?'.next':'.prev')).click());
+swipe($('.history'),dir=>$('.history '+(dir>0?'.next':'.prev')).click());
 photos.querySelector('.close').onclick=()=>photos.close();
 photos.addEventListener('click',event=>{
   if(event.target!==photos)return;

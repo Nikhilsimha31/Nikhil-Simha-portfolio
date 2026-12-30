@@ -8,13 +8,13 @@
   <meta name="theme-color" content="#05070c">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="public/type/dm-sans-bold.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="src/portfolio.css?v=20261229.6">
-  <link rel="stylesheet" href="src/astra.css?v=20261229.6">
-  <link rel="stylesheet" href="src/case.css?v=20261229.6">
-  <script defer src="src/resume.js?v=20261229.6"></script>
-  <script defer src="src/retrieval.js?v=20261229.6"></script>
-  <script defer src="src/astra.js?v=20261229.6"></script>
-  <script defer src="src/case.js?v=20261229.6"></script>
+  <link rel="stylesheet" href="src/portfolio.css?v=20261230.5">
+  <link rel="stylesheet" href="src/astra.css?v=20261230.4">
+  <link rel="stylesheet" href="src/case.css?v=20261230.4">
+  <script defer src="src/resume.js?v=20261230.4"></script>
+  <script defer src="src/retrieval.js?v=20261230.4"></script>
+  <script defer src="src/astra.js?v=20261230.4"></script>
+  <script defer src="src/case.js?v=20261230.4"></script>
 </head>
 <body data-case="aarogya">
   <header>
@@ -61,6 +61,18 @@
           <button aria-pressed="true">Complete</button><button aria-pressed="false">Missing field</button><button aria-pressed="false">Wrong type</button>
         </div>
         <pre class="sample"><code id="request"></code></pre>
+        <svg class="signal" viewBox="0 0 312 72" aria-hidden="true">
+          <path class="wire" d="M8 36H304"/>
+          <g class="branch pass">
+            <path pathLength="1" d="M8 36H67Q78 12 89 36H115L125 50 137 6 149 62 160 36H186Q204 15 222 36H304"/>
+            <circle cx="304" cy="36" r="4"/>
+          </g>
+          <g class="branch review">
+            <path pathLength="1" d="M8 36H67Q78 12 89 36H128"/>
+            <path d="M144 28L160 44M144 44L160 28"/>
+          </g>
+          <circle class="source" cx="8" cy="36" r="4"/>
+        </svg>
         <p class="response" role="status"></p>
         <noscript>Enable JavaScript to try this example.</noscript>
       </div>
@@ -71,6 +83,7 @@
       <p class="eyebrow">Next project</p>
       <a class="next-project" href="climatescope.html">ClimateScope ↗</a>
       <a class="text-link" href="index.html#work">← All projects</a>
+      <a class="text-link" style="margin-left:16px" href="ride.html?planet=backend">Fly to Backend ↗</a>
     </div>
   </footer>
   <dialog id="astra" aria-labelledby="astra-title"></dialog>

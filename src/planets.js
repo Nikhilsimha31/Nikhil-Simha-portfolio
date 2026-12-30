@@ -65,6 +65,10 @@
       ]
     }
   ];
+  if(document.getElementById?.('universe')){
+    window.FlightSkills={worlds,projects};
+    return;
+  }
   const select=s=>document.querySelector(s);
   const orbit=select('.orrery'), planets=[...orbit.querySelectorAll('[data-skill]')];
   const panel=select('#world'), disc=panel.querySelector('.world-disc');
@@ -73,7 +77,7 @@
   const note=panel.querySelector('.field-note'),story=panel.querySelector('.world-story');
   const hover=matchMedia('(hover: hover)');
   const easeOut='cubic-bezier(.18,.78,.24,1)';
-  let orbitRate=1,returning=null;
+  let orbitRate=1,returning=null,holding=false,openedWidth=0;
   function cancelMotion(el){el.getAnimations?.().forEach(a=>a.cancel())}
   let current=0, focus=0, spin=0, frame=0, last=0, visible=false;
   const num=i=>String(i+1).padStart(2,'0');
@@ -93,7 +97,7 @@
   function loop(now){
     frame=0;
     if(!visible||reduced.matches||document.hidden||document.querySelector('dialog[open]'))return;
-    const aiming=(hover.matches && orbit.querySelector('button:hover'))||orbit.querySelector('button:focus-visible');
+    const aiming=holding || (hover.matches && orbit.querySelector('button:hover'))||orbit.querySelector('button:focus-visible');
     const dt=Math.min(50,now-last);
     orbitRate+=((aiming?0:1)-orbitRate)*(1-Math.exp(-dt/(aiming?65:250)));
     if(orbitRate>.001){
@@ -168,7 +172,10 @@
     panel.querySelector('h2').textContent=planet.name;
     panel.querySelector('.world-ask').dataset.ask=planet.question;
     tags(insideTags,planet,true);
-    if(!wasOpen)panel.showModal();
+    if(!wasOpen){
+      openedWidth=innerWidth;
+      panel.showModal();
+    }
     panel.scrollTop=0;
     read(tag,true);
     panel.dispatchEvent(new Event('world-change'));
@@ -198,6 +205,12 @@
   }
   function leave(){
     if(returning)return;
+    // A quarter turn can move the entire orbit offscreen, leaving
+    // the old document offset in a different section of the portfolio.
+    if(openedWidth!==innerWidth){
+      select('#skills').scrollIntoView({block:'start',behavior:'instant'});
+      orbitAt(spin);
+    }
     if(reduced.matches || !disc.getAnimations){panel.close();return}
     const from=getComputedStyle(disc).transform;
     cancelMotion(story);cancelMotion(disc);
@@ -216,6 +229,13 @@
     panel.classList.remove('returning');
     cancelMotion(disc);cancelMotion(story);
   });
+  // Hold the target while a thumb is down, even on browsers without hover.
+  orbit.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='touch'){holding=true;orbitRate=0}
+  });
+  for(const type of ['pointerup','pointercancel','lostpointercapture']){
+    orbit.addEventListener(type,()=>{holding=false});
+  }
   planets.forEach((el,i)=>el.onclick=()=>visit(i));
   detail.querySelector('.enter-planet').onclick=()=>visit(current);
   panel.querySelector('.close').onclick=leave;

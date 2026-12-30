@@ -237,10 +237,29 @@ const AstraModel = (() => {
     const r=panel.getBoundingClientRect();
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close();
   });
-  panel.addEventListener('close',()=>request?.abort());
+  // On iOS and Android the visual viewport can shrink or pan while
+  // the layout viewport stays put. Anchor the composer above the keyboard.
+  const viewport=window.visualViewport;
+  let viewportFrame=0;
+  function fitChat(){
+    viewportFrame=0;
+    if(!panel.open||!viewport)return;
+    const nearEnd=log.scrollHeight-log.scrollTop-log.clientHeight<38;
+    const available=viewport.scale===1?viewport.height:innerHeight;
+    panel.style.setProperty('--visible-height',available+'px');
+    panel.style.setProperty('--keyboard',Math.max(0,innerHeight-available-viewport.offsetTop)+'px');
+    panel.classList.toggle('short',available<470);
+    if(nearEnd)log.scrollTop=log.scrollHeight;
+  }
+  function requestFit(){
+    if(panel.open&&!viewportFrame)viewportFrame=requestAnimationFrame(fitChat);
+  }
+  viewport?.addEventListener('resize',requestFit);
+  viewport?.addEventListener('scroll',requestFit);
+  panel.addEventListener('close',()=>{request?.abort();cancelAnimationFrame(viewportFrame);viewportFrame=0});
   document.querySelectorAll('[data-ask]').forEach(button=>{
     button.addEventListener('click',()=>{
-      if(!panel.open)panel.showModal();
+      if(!panel.open){panel.showModal();fitChat()}
       if(button.dataset.ask && (!document.body.dataset.case || !topic))ask(button.dataset.ask);
       if(matchMedia('(pointer:fine)').matches)input.focus({preventScroll:true});
     });

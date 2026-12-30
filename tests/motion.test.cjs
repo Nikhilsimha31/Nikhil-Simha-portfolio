@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const noop = ()=>{};
 
-function page({width=1440,height=900,reduced=false,webgl=true,gfx=true,delayed=false,project}={}){
+function page({width=1440,height=900,reduced=false,webgl=true,gfx=true,delayed=false,stacked=false,project}={}){
   let id=0, now=0;
   const nodes=new Map(), frames=new Map(), hooks={}, stats={}, uniforms={}, uploads=[];
   const gl=new Proxy({
@@ -64,6 +64,7 @@ function page({width=1440,height=900,reduced=false,webgl=true,gfx=true,delayed=f
   for(const selector of ['section','.opening,.story-frame']){
     all(selector).forEach((el,i)=>el.offsetTop=i*height);
   }
+  if(stacked)node('.space-stage').offsetHeight=height*.46;
   node('.history .atlas').offsetHeight=240;
   all('.events article').forEach((article,i)=>{
     article.offsetTop=height*(5+i*.8);
@@ -76,7 +77,7 @@ function page({width=1440,height=900,reduced=false,webgl=true,gfx=true,delayed=f
   const env=vm.createContext({
     document:{body,documentElement:node('root'),querySelector:s=>s==='dialog[open]'||s==='#astra[open]'?null:node(s),
       querySelectorAll:all,createElement:s=>node(s+(++id)),addEventListener:noop},
-    getComputedStyle:()=>({position:height<630?'relative':'sticky',top:'70px',getPropertyValue:()=> '#95e4ff'}),innerWidth:width,innerHeight:height,
+    getComputedStyle:()=>({position:height<630?'relative':'sticky',top:'70px',getPropertyValue:k=>k==='--stacked'&&stacked?'1':'#95e4ff'}),innerWidth:width,innerHeight:height,
     performance:{now:()=>now,getEntriesByType:()=>[]},location:{hash:""},AbortController,setTimeout,clearTimeout,devicePixelRatio:2,navigator:{hardwareConcurrency:8},
     scrollY:0,scrollTo:({top})=>{target=top;if(!delayed)scroll(top)},Event,
     addEventListener:(event,fn)=>(hooks[event]??=[]).push(fn),
@@ -267,8 +268,10 @@ for(const project of ['triage','aarogya','climatescope']){
     if(project==='triage'){
       node('#threshold').value=86;input();
       assert.match(node('.response').textContent,/Route to account/);
+      assert.equal(node('.experiment').dataset.result,'pass');
       node('#threshold').value=87;input();
       assert.match(node('.response').textContent,/human review/);
+      assert.equal(node('.experiment').dataset.result,'review');
     }else if(project==='aarogya'){
       for(const [i,re] of [[1,/Missing/],[2,/Expected/],[0,/200/]]){
         select(i);
@@ -280,6 +283,8 @@ for(const project of ['triage','aarogya','climatescope']){
       node('#month').value=12;input();
       assert.equal(node('#reading').textContent,'December · 34 mm');
       assert(node('#chart').children[11].classList.contains('current'));
+      assert.equal(node('#chart').style['--month'],11);
+      assert.equal(node('#chart').dataset.mode,'rain');
     }
   });
 }
@@ -294,6 +299,8 @@ for(const mode of ['full','skip','anchor','reduced'])test('Opening sequence · '
     return;
   }
   assert.ok(body.classList.contains('arriving'));
+  assert.ok(body.classList.contains('local-arrival'));
+  assert.equal(node('.space-stage').children[0].id,'ignition');
   await tick(3);
   assert.ok(stats.arc>=3);
   if(mode==='skip')event('pointerdown');
@@ -367,4 +374,72 @@ for(const mode of ['motion','no WebGL','reduced'])test('Open world · '+mode,asy
   world.close();
   await tick(3);
   assert.equal(stats.ellipse,last);
+});
+
+test('Phone entry remains usable if 2D graphics are unavailable',async()=>{
+  const {load,node,tick}=page({width:320,height:568,gfx:false});
+  load('opening');
+  await tick();
+  assert(!node('body').classList.contains('arriving'));
+  assert.equal(node('.space-stage').children.length,0);
+});
+for(const mode of ['no WebGL','reduced','save data']){
+  test('Mobile story and poster survive '+mode,async()=>{
+    const {node,all,load,scroll,tick,height,env,uploads}=page({
+      stacked:true,width:360,height:640,webgl:mode!=='no WebGL',reduced:mode==='reduced'
+    });
+    if(mode==='save data')env.navigator.connection={saveData:true};
+    load('forms');
+    for(const [position,poster] of [[.54,1],[1.54,2],[.54,1],[0,0]]){
+      scroll(position*height);await tick(3);
+      for(const section of all('.opening,.story-frame')){
+        assert.equal(section.style.opacity,1);
+        assert(!section.classList.contains('faded'));
+      }
+      assert.equal(node('.stage img').src,'public/form'+poster+'.webp');
+    }
+    assert.equal(uploads.length,0);
+  });
+}
+test('A finger can scatter the hero without triggering a flight on release',async()=>{
+  const {node,load,tick,uniforms}=page({stacked:true,width:375,height:667});
+  let launches=0;
+  load('forms');
+  node('.stage').addEventListener('enter-orbit',()=>launches++);
+  await tick(45);
+  const area=node('.stage .scatter');
+  const finger=(type,x)=>area.dispatchEvent({type,pointerType:'touch',isPrimary:true,clientX:x,clientY:128,detail:1});
+  finger('pointerdown',125);
+  await tick(2);
+  assert(uniforms.ripple[2]>=0 && uniforms.ripple[2]<.1);
+  finger('pointermove',198);
+  await tick(15);
+  assert(uniforms.scatter>.8);
+  finger('pointerup',198);
+  finger('click',198);
+  assert.equal(launches,0);
+  await tick(65);
+  assert(uniforms.scatter<.01);
+  finger('pointerdown',150);finger('pointerup',150);finger('click',150);
+  assert.equal(launches,1);
+});
+test('Touch holds the selected orbit still and native pan releases it',async()=>{
+  const {node,all,load,tick}=page({width:360,height:720});
+  load('planets');
+  await tick(8);
+  const orbit=node('.orrery'),planet=all('[data-skill]')[1];
+  const from=planet.style['--x'];
+  orbit.dispatchEvent({type:'pointerdown',pointerType:'touch'});
+  await tick(15);
+  assert.equal(planet.style['--x'],from);
+  orbit.dispatchEvent({type:'pointercancel'});
+  await tick(15);
+  assert.notEqual(planet.style['--x'],from);
+});
+test('A phone with fewer cores starts with lighter particle geometry',async()=>{
+  const {load,env,tick,uploads}=page({width:390,height:844});
+  env.navigator.hardwareConcurrency=4;
+  load('forms');
+  await tick(42);
+  assert.deepEqual(uploads,[42000,42000,42000]);
 });

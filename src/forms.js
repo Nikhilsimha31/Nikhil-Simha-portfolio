@@ -58,13 +58,14 @@ function* sculpture(count, variant) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const compact = matchMedia('(max-width:740px), (max-aspect-ratio:4/5)');
   const colors = [[.38,.71,1.6],[.42,1.22,1.18],[1.12,.48,1.65]];
-  let offsets=[], height=0, end=0, phase=0, weight=[1,0,0], flight=0;
+  let offsets=[], stacked=false, end=0, phase=0, weight=[1,0,0], flight=0;
   let frame=0, last=0, clock=0, impulse=0, dive=0, diveStart=null, currentPoster=0;
   let targetX=0, targetY=0, x=0, y=0, visible=true, dirty=true;
   let hovering=false, aimX=0, aimY=0, cursorX=0, cursorY=0;
-  let goal=0, first=true;
+  let goal=0, first=true, finger=null, dragged=false;
+  let waveAt=-10, waveX=0, waveY=0;
   // Smooth the sculpture only. Native scrolling, linked sections and the
-  // text masks stay exactly under the user's finger.
+  // copy stay exactly under the user's finger.
   function follow(dt,snap){
     const delta=goal-phase;
     phase=snap||Math.abs(delta)<.0004 ? goal : phase+delta*(1-Math.exp(-dt*16));
@@ -78,9 +79,17 @@ function* sculpture(count, variant) {
   const ease=v=>v*v*(3-2*v);
   function measure(){
     first=true;
-    offsets=slides.map(el=>el.offsetTop);
-    end=intro.offsetHeight;
-    height=stage.parentElement.offsetHeight;
+    // Match the CSS sticky illustration. On phones a heading reaches its
+    // destination at the bottom of the artwork instead of the window top.
+    stacked=getComputedStyle(intro).getPropertyValue('--stacked').trim()==='1';
+    if(stacked)for(const slide of slides){
+      slide.style.opacity=1;
+      slide.style.setProperty('--shift','0px');
+      slide.classList.remove('faded');
+    }
+    const inset=stacked?stage.parentElement.offsetHeight:0;
+    offsets=slides.map((el,i)=>el.offsetTop-(i?inset:0));
+    end=intro.offsetHeight-inset;
     dirty=true;
     schedule();
   }
@@ -92,7 +101,7 @@ function* sculpture(count, variant) {
     goal=i+ease(clamp((fraction-.1)/.8));
     const reduced=motion.matches;
     const active=Math.round(goal);
-    const mobile=compact.matches;
+    const mobile=stacked;
     const exit=clamp((pos-offsets[2])/Math.max(1,end-offsets[2]));
     if(first || !render || reduced)follow(0,true);
     first=false;
@@ -100,23 +109,22 @@ function* sculpture(count, variant) {
     stage.style.setProperty('--swell',reduced?1:(1+(mobile?-.18:.19)*passing+.28*exit));
     stage.style.opacity=reduced?1:1-.23*passing-.6*exit;
     stage.style.setProperty('--plasma',['#17489b','#077f80','#683abc'][active]);
+    tap.classList.toggle('reading',stacked && pos>36);
+    if(!render||reduced){
+      if(active!==currentPoster)poster.src='public/form'+active+'.webp';
+      currentPoster=active;
+      stage.classList.remove('live');
+    }
+    if(stacked)return;
     ground.style.transform=reduced?'none':`translate3d(0,${goal*3}%,0) scale(${1+goal*.065})`;
     slides.forEach((slide,j)=>{
       const d=Math.abs(pos-offsets[j])/Math.max(1,slide.offsetHeight);
       const alpha=reduced?1:clamp((.62-d)/.41);
       slide.style.opacity=alpha;
       slide.style.setProperty('--shift',reduced?'0px':(Math.sign(pos-offsets[j])*-32*(1-alpha))+'px');
-      // On a portrait screen let outgoing lines disappear just below
-      // the sculpture, even when a chapter is taller than the viewport.
-      const stop=Math.min(pos,end-height)-offsets[j]+height*.455;
-      slide.style.setProperty('--edge',stop+'px');
       slide.classList.toggle('faded',alpha<.15);
     });
-    if(!render||reduced){
-      if(active!==currentPoster)poster.src='public/form'+active+'.webp';
-      currentPoster=active;
-      stage.classList.remove('live');
-    }
+
   }
 
   let gl;
@@ -136,6 +144,7 @@ function* sculpture(count, variant) {
       uniform vec3 weights;
       uniform float t, size, energy, scatter, flight, phase;
       uniform vec2 pointer, cursor;
+      uniform vec3 ripple;
       uniform float dive;
       varying mediump float brightness, spark;
       mat2 turn(float a) {return mat2(cos(a),sin(a),-sin(a),cos(a));}
@@ -164,6 +173,17 @@ function* sculpture(count, variant) {
           p.xyz=orbit;
           p.w=(.05+.42*pow(1.-lag,3.))*(.72+.23*orbit.z);
           spark=(1.-lag)*(strand+.5);
+        }
+        // A pressure wave travels out from the contact point, lifting a
+        // narrow crest of stars as it passes through each filament.
+        if(ripple.z<1.18){
+          vec2 ray=p.xy-ripple.xy;
+          float d=length(ray);
+          float front=d-ripple.z*1.65;
+          float lift=(1.-smoothstep(.0,.19,abs(front)))*(1.-ripple.z*.84);
+          p.xy+=ray/max(d,.001)*lift*(.12+.06*p.z);
+          p.w*=1.+lift*3.;
+          spark+=lift*1.5;
         }
         vec2 delta = p.xy-cursor;
         float local = 1.-smoothstep(.02,.52,length(delta));
@@ -194,8 +214,9 @@ function* sculpture(count, variant) {
     gl.useProgram(program);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE,gl.ONE);
-    const small = compact.matches || (navigator.hardwareConcurrency||8) <= 4;
-    const count=small?76000:165000;
+    const small = compact.matches || Math.min(innerHeight,innerWidth)<540 || (navigator.hardwareConcurrency||8) <= 4;
+    const limited=(navigator.deviceMemory||8)<=3 || (navigator.hardwareConcurrency||8)<=4;
+    const count=limited?42000:small?76000:165000;
     const names = ['knot','ring','loopForm'];
     for (let i=0;i<names.length;i++) {
       const loc = gl.getAttribLocation(program,names[i]);
@@ -214,17 +235,21 @@ function* sculpture(count, variant) {
     const uniform = name => gl.getUniformLocation(program,name);
     const time=uniform('t'),mix=uniform('weights'),pointer=uniform('pointer'),tint=uniform('tint');
     const cursor=uniform('cursor'),travel=uniform('dive');
+    const ripple=uniform('ripple');
     const spread=uniform('scatter'),passing=uniform('flight'),sequence=uniform('phase');
     let energy=1, density=1, targetDensity=1, budget=0, samples=0;
     const power=uniform('energy');
     function fit(){
-      const side = Math.min(Math.round(stage.clientWidth*Math.min(devicePixelRatio,small?1.65:2)),small?900:1450);
-      canvas.width = canvas.height = side;
+      const mobile=small||Math.min(innerHeight,innerWidth)<540;
+      const side = Math.max(1,Math.min(Math.round(stage.clientWidth*Math.min(devicePixelRatio,mobile?1.65:2)),mobile?760:1450));
+      if(canvas.width!==side||canvas.height!==side)canvas.width = canvas.height = side;
       gl.viewport(0,0,side,side);
       gl.uniform1f(uniform('size'),side/760);
       energy=.86*195000/count*Math.min(1,(side/480)**2);
     }
-    new ResizeObserver(() => {fit(); schedule(true)}).observe(stage);
+    const observer=new ResizeObserver(()=>{if(!lost){fit();schedule()}});
+    observer.observe(stage);
+    canvas.addEventListener('webglcontextlost',()=>observer.disconnect(),{once:true});
     fit();
     return dt => {
       // Samples are uniformly distributed. Reduce draw cost after sustained
@@ -242,6 +267,7 @@ function* sculpture(count, variant) {
       density+=(targetDensity-density)*(1-Math.exp(-dt*3));
       gl.uniform1f(power,energy/density);
       gl.uniform1f(spread,impulse);
+      gl.uniform3fv(ripple,[waveX,waveY,clock-waveAt]);
       gl.uniform1f(travel,dive);
       gl.uniform2f(cursor,cursorX,cursorY);
       gl.uniform1f(passing,flight);
@@ -270,7 +296,12 @@ function* sculpture(count, variant) {
     y+=(targetY-y)*(1-Math.exp(-dt*4));
     impulse+=((hovering?1:0)-impulse)*(1-Math.exp(-dt*(hovering?9:5)));
     dive=diveStart===null?0:ease(clamp((now-diveStart)/720));
-    render(Math.max(0,elapsed));
+    try{render(Math.max(0,elapsed))}
+    catch{
+      render=null;
+      stage.classList.remove('live');
+      dirty=true;
+    }
     schedule();
   }
   function schedule(){
@@ -280,7 +311,7 @@ function* sculpture(count, variant) {
   async function setup(){
     dirty=true;
     schedule();
-    if(render||motion.matches||preparing||lost)return;
+    if(render||motion.matches||preparing||lost||navigator.connection?.saveData)return;
     preparing=true;
     try{
       gl=canvas.getContext('webgl',{alpha:false,antialias:false,depth:false,powerPreference:'low-power'});
@@ -290,11 +321,13 @@ function* sculpture(count, variant) {
     schedule();
   }
   function repel(event){
-    if(motion.matches||event.pointerType==='touch'||diveStart!==null)return;
+    if(motion.matches||diveStart!==null||event.pointerType==='touch'&&!finger)return;
     const box=stage.getBoundingClientRect();
     aimX=2*(event.clientX-box.left)/box.width-1;
     aimY=1-2*(event.clientY-box.top)/box.height;
+    if(finger && Math.hypot(event.clientX-finger.x,event.clientY-finger.y)>10)dragged=true;
     if(!hovering){
+      waveX=aimX;waveY=aimY;waveAt=clock;
       if(impulse<.01){cursorX=aimX;cursorY=aimY}
       hovering=true;
       stage.classList.add('repelling');
@@ -302,11 +335,22 @@ function* sculpture(count, variant) {
     }
   }
   function release(){hovering=false;stage.classList.remove('repelling')}
+  // Keep vertical touch scrolling native. A horizontal brush scatters
+  // the cloud and never accidentally opens the skill system on release.
+  tap.addEventListener('pointerdown',event=>{
+    dragged=false;
+    if(event.pointerType!=='touch'||!event.isPrimary)return;
+    finger={x:event.clientX,y:event.clientY};
+    repel(event);
+  });
+  function lift(){finger=null;release()}
+  tap.addEventListener('pointerup',event=>{if(event.pointerType==='touch')lift()});
   tap.addEventListener('pointerenter',repel);
   tap.addEventListener('pointermove',repel,{passive:true});
   tap.addEventListener('pointerleave',release);
-  tap.addEventListener('pointercancel',release);
-  tap.addEventListener('click',()=>{
+  tap.addEventListener('pointercancel',lift);
+  tap.addEventListener('click',event=>{
+    if(dragged && event.detail){dragged=false;return}
     release();
     stage.dispatchEvent(new Event('enter-orbit'));
   });
@@ -334,7 +378,9 @@ function* sculpture(count, variant) {
     visible=entry.isIntersecting;
     if(visible)measure();
   }).observe(intro);
-  canvas.addEventListener('webglcontextlost',()=>{
+  canvas.addEventListener('webglcontextrestored',()=>{lost=false;setup()});
+  canvas.addEventListener('webglcontextlost',event=>{
+    event.preventDefault();
     lost=true;
     render=null;
     stage.classList.remove('live');

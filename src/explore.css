@@ -25,9 +25,9 @@ footer{padding-bottom:max(112px,env(safe-area-inset-bottom))}
 @media(max-width:1100px){.launch kbd{display:none}}
 @media(max-width:800px){header .launch{margin-left:auto}}
 @media(max-width:740px),(max-aspect-ratio:4/5){
-  .scatter span{top:102%;font-size:9px;text-shadow:0 1px 5px #010312,0 0 9px #010312}
-  .lower{bottom:24px}
-  .opening,.story-frame{padding-bottom:94px}
+  .scatter span{top:100%;font-size:10px;text-shadow:0 1px 5px #010312,0 0 9px #010312}
+  .lower{bottom:max(16px,env(safe-area-inset-bottom))}
+  .opening{padding-bottom:78px}
 }
 /* Orbit and interactive skill selectors */
 .orbit-hint{color:#c0c7dc;font-size:clamp(16px,1.28vw,22px);margin-bottom:18px}
@@ -74,7 +74,6 @@ footer{padding-bottom:max(112px,env(safe-area-inset-bottom))}
   repeating-linear-gradient(8deg,transparent 0 3%,#fff2 3.5%,#14062322 4.5%,transparent 5% 9%),
   repeating-linear-gradient(12deg,transparent 0 1%,#fff1 1.1%,#03051d11 1.33%);mask-image:radial-gradient(at 30% 34%,black,transparent 69%);background-size:160% 100%;animation:bands 25s alternate infinite ease-in-out}
 @keyframes bands{to{background-position:100% 20%}}
-[data-world="1"] .world-disc:before{content:"";position:absolute;left:-28%;width:156%;height:20%;top:42%;rotate:-29deg;border-radius:50%;border:3px solid var(--hue);box-shadow:0 5px 0 #a6daff7a,0 12px 0 #a6daff38,0 14px 0 #a6daff55;mask-image:linear-gradient(black 50%,transparent 51%),linear-gradient(90deg,black 16%,transparent 18% 82%,black 84%);transform:rotate(180deg)}
 /* Tilt the cloud bands only. The flight path stays in screen coordinates. */
 [data-world="2"] .world-disc{filter:hue-rotate(-8deg)}
 [data-world="2"] .world-disc:after{rotate:-21deg}
@@ -190,7 +189,7 @@ footer{padding-bottom:max(112px,env(safe-area-inset-bottom))}
   .events p{font-size:15px;line-height:1.46;margin-top:10px}
 }
 @media(max-width:365px) and (max-height:630px){
-  .intro{--screen:max(603px,100svh)}
+  .intro{--lens:46svh}
   .actions{gap:6px;margin-top:14px}
   .actions .primary{padding-inline:12px}
   .actions .social{width:34px}
@@ -198,16 +197,84 @@ footer{padding-bottom:max(112px,env(safe-area-inset-bottom))}
   .world-story h2{font-size:32px}
 }
 @media(max-width:365px) and (min-height:555px) and (max-height:630px){
-  .opening .lower{bottom:max(24px,calc(var(--screen) - 100svh + 16px))}
+  .opening .lower{bottom:16px}
 }
-@media(max-width:800px){
-  header.solid .launch{margin-right:54px}
-  header.solid ~ .pip-launch{inset:13px calc(5.5% + 39px) auto auto;padding:3px}
-  header.solid ~ .pip-launch .pip-face{width:38px;height:38px}
+/* Give the assistant a fixed place in the header on phones. Its position
+   stays constant when scrolling, even as the address bar collapses. */
+@media(max-width:800px),(max-width:960px) and (max-height:560px){
+  :root{--bar:64px;scroll-padding-top:var(--bar)}
+  .bar,.solid .bar{height:var(--bar)}
+  .brand{display:grid;place-items:center;min-width:44px;min-height:44px}
+  .brand svg{width:40px}
+  header .launch{margin-left:auto;margin-right:52px;min-height:44px;padding:8px 12px;background:#15132a;backdrop-filter:none}
+  .menu{display:grid;align-content:center;gap:6px;width:44px;height:44px;justify-items:center;margin:0 -6px 0 4px}
+  .menu span{width:22px;height:1.5px;background:currentColor;transition:transform .3s}
+  .open .menu span:first-child{transform:translateY(3.75px) rotate(45deg)}
+  .open .menu span:last-child{transform:translateY(-3.75px) rotate(-45deg)}
+  header nav{display:none;position:absolute;top:100%;left:0;translate:none;max-height:calc(100dvh - var(--bar));overflow:auto;overscroll-behavior:contain;width:100%;padding:10px 6% max(20px,env(safe-area-inset-bottom));background:#080b12;border-bottom:1px solid var(--line);gap:0}
+  header.open nav{display:grid;justify-items:start;animation:reveal .32s var(--ease)}
+  header nav a{font-size:22px;line-height:1.25;font-weight:700;letter-spacing:-.04em;width:100%;padding:13px 0;border-bottom:1px solid #ffffff12}
+  header nav a:after{bottom:0;background:var(--spectrum)}
+  header.solid,header.open{background:#05070cfa;backdrop-filter:none}
+  header ~ .pip-launch,header.solid ~ .pip-launch{inset:calc(var(--bar)/2 - 22px) calc(5.5% + 43px) auto auto;width:44px;height:44px;justify-content:center;padding:2px}
+  .pip-launch span{display:none}
+  .pip-launch .pip-face{width:38px;height:38px}
+  .circle,.actions .social,.skill-tags button{min-height:44px;min-width:44px}
+  .atlas{top:var(--bar)}
+  .story-frame{scroll-margin-top:calc(var(--lens) - var(--bar))}
+  #skills{scroll-margin-top:0;padding-top:32px}
+  #work,#recognition{padding-top:42px}
 }
 @media(max-width:365px){
-  header.solid .launch{padding-inline:10px;font-size:10px;gap:4px}
+  header .launch{font-size:10px;gap:5px;padding-inline:9px}
+  .intro .eyebrow{font-size:10px;gap:7px}
+  .atlas h2{font-size:23px}
+  .journey-controls{gap:4px}
 }
-@media(max-width:800px) and (max-height:560px) and (min-width:550px) and (orientation:landscape){
-  header.solid ~ .pip-launch{top:8px}
+@media(max-height:560px) and (min-width:550px) and (orientation:landscape){
+  :root{--bar:54px}
+  .intro .story-frame{scroll-margin-top:calc(-1 * var(--bar))}
+  header.open nav{grid-template-columns:1fr 1fr;column-gap:32px}
+  header nav a{font-size:18px;padding-block:11px}
+  .opening{padding-bottom:38px}
+  .scatter span{top:98%;font-size:9px}
+  .stage{width:min(44vw,73svh);top:50%}
+  .journey{display:grid;grid-template-columns:46% 50%}
+  .atlas{position:sticky;top:var(--bar);padding:10px 0;min-height:0;background:none;border:0;box-shadow:none}
+  .atlas .eyebrow,.atlas:before{display:none}
+  .atlas h2{margin:0;font-size:clamp(21px,3vw,29px)}
+  .journey-controls{position:static;gap:10px;margin:0}
+  .rail{height:clamp(144px,100svh - 158px,270px);margin:0}
+  .rail button i{width:min(65%,18svh)}
+  .rail button span{top:60%;font-size:9px}
+  .rail b{display:block;font-size:clamp(9px,1.3vw,12px)}
+  .events{padding:0 0 12svh}
+  .events article{padding:24px 0;min-height:calc(100svh - var(--bar));scroll-margin-top:0}
+  .events .year{font-size:clamp(44px,14svh,74px);margin:8px 0}
+  .events h3{font-size:clamp(21px,3.2vw,30px)}
+  .events h4,.events p{font-size:15px;line-height:1.4}
+  .events p{margin-top:12px}
+  .events small{font-size:10px}
+  #skills .system{grid-template-columns:46% 49%;align-items:start}
+  #skills .orrery{width:100%;margin:0;max-height:none;position:sticky;top:60px}
+  #skills .skill-detail{padding-top:0}
+  .skill-detail h3{font-size:26px;margin:8px 0}
+  .skill-detail p{font-size:15px;line-height:1.5}
+  [data-skill]{font-size:10px}
+}
+@media(max-width:740px),(max-aspect-ratio:4/5){
+  .scatter span{transition:opacity .28s,translate .32s var(--ease)}
+  .scatter.reading span{opacity:0;translate:-50% -6px}
+  .intro-text{width:100%}
+  .intro h1{font-size:min(14.6vw,105px)}
+  .intro h1 .space{display:inline}
+  .intro .eyebrow{margin-bottom:12px}
+}
+@media(max-height:560px) and (min-width:550px) and (orientation:landscape){
+  .intro .intro-text{width:53%}
+  .intro h1{font-size:min(7.5vw,16svh)}
+  #skills{padding-top:12px}
+  #skills .orbit-hint,#skills .eyebrow{display:none}
+  #skills h2{font-size:28px;margin:0 0 10px}
+  #skills .orrery{width:min(100%,(100svh - 118px)*1.27);margin-inline:auto}
 }

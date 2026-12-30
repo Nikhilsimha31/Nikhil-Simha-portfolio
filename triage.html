@@ -8,13 +8,13 @@
   <meta name="theme-color" content="#05070c">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="public/type/dm-sans-bold.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="src/portfolio.css?v=20261229.6">
-  <link rel="stylesheet" href="src/astra.css?v=20261229.6">
-  <link rel="stylesheet" href="src/case.css?v=20261229.6">
-  <script defer src="src/resume.js?v=20261229.6"></script>
-  <script defer src="src/retrieval.js?v=20261229.6"></script>
-  <script defer src="src/astra.js?v=20261229.6"></script>
-  <script defer src="src/case.js?v=20261229.6"></script>
+  <link rel="stylesheet" href="src/portfolio.css?v=20261230.5">
+  <link rel="stylesheet" href="src/astra.css?v=20261230.4">
+  <link rel="stylesheet" href="src/case.css?v=20261230.4">
+  <script defer src="src/resume.js?v=20261230.4"></script>
+  <script defer src="src/retrieval.js?v=20261230.4"></script>
+  <script defer src="src/astra.js?v=20261230.4"></script>
+  <script defer src="src/case.js?v=20261230.4"></script>
 </head>
 <body data-case="triage">
   <header>
@@ -61,6 +61,19 @@
         <label for="threshold">Minimum confidence <output id="minimum" for="threshold">80%</output></label>
         <input type="range" id="threshold" min="50" max="100" value="80" step="1">
         <div class="limits"><span>50%</span><span>100%</span></div>
+        <svg class="signal" viewBox="0 0 312 88" aria-hidden="true">
+          <path class="wire" d="M10 44H85C131 44 111 19 163 19H184 M85 44C131 44 111 69 163 69H184"/>
+          <g class="branch pass">
+            <path pathLength="1" d="M10 44H85C131 44 111 19 163 19H184"/>
+            <circle cx="184" cy="19" r="4"/><text x="198" y="24">Support</text>
+          </g>
+          <g class="branch review">
+            <path pathLength="1" d="M10 44H85C131 44 111 69 163 69H184"/>
+            <circle cx="184" cy="69" r="4"/><text x="198" y="74">Review</text>
+          </g>
+          <circle class="source" cx="10" cy="44" r="5"/>
+          <text x="12" y="31">86%</text>
+        </svg>
         <p class="response" role="status"></p>
         <noscript>Enable JavaScript to try this example.</noscript>
       </div>
@@ -71,6 +84,7 @@
       <p class="eyebrow">Next project</p>
       <a class="next-project" href="aarogya.html">Aarogya AI ↗</a>
       <a class="text-link" href="index.html#work">← All projects</a>
+      <a class="text-link" style="margin-left:16px" href="ride.html?planet=ai">Fly to AI &amp; ML ↗</a>
     </div>
   </footer>
   <dialog id="astra" aria-labelledby="astra-title"></dialog>

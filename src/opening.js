@@ -3,7 +3,7 @@
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   if (reduced.matches || location.hash || scrollY || document.hidden ||
-      performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
+      performance.getEntriesByType?.('navigation')?.[0]?.type === 'back_forward') return;
 
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
@@ -11,7 +11,15 @@
   canvas.id = 'ignition';
   canvas.setAttribute('aria-hidden','true');
   const body = document.body;
-  body.prepend(canvas);
+  // On phones the seed blooms inside the artwork. Links, the name and
+  // navigation are readable straight away, even during a slow first load.
+  const local=Math.min(innerWidth,innerHeight)<560;
+  const host=document.querySelector('.space-stage');
+  if(local){
+    canvas.classList.add('local');
+    body.classList.add('local-arrival');
+    host.append(canvas);
+  }else body.prepend(canvas);
   body.classList.add('arriving');
   let frame, start, width, height, reach, unit, finished = false;
   const controls = new AbortController();
@@ -24,6 +32,7 @@
     clearTimeout(limit);
     canvas.remove();
     body.classList.remove('arriving');
+    body.classList.remove('local-arrival');
     body.classList.add('arrived');
   }
   const limit = setTimeout(finish, 3300);
@@ -36,8 +45,9 @@
   const clamp = x => Math.max(0, Math.min(1,x));
   const smooth = x => clamp(x)**2 * (3 - 2*clamp(x));
   function size() {
-    width = innerWidth; height = innerHeight;
-    const dpr = Math.min(devicePixelRatio || 1,1.6,2200/Math.max(width,height));
+    width = local ? canvas.clientWidth : innerWidth;
+    height = local ? canvas.clientHeight : innerHeight;
+    const dpr = Math.min(devicePixelRatio || 1,local?1.25:1.6,2200/Math.max(width,height));
     canvas.width = Math.round(width*dpr);
     canvas.height = Math.round(height*dpr);
     ctx.setTransform(dpr,0,0,dpr,canvas.width/2,canvas.height/2);
@@ -164,9 +174,9 @@
     }
     canvas.style.opacity = 1-smooth((f-.48)/.52);
   }
-  function draw(now) {
+  function render(now) {
     start ??= now;
-    const t = (now-start)/1000;
+    const t = (now-start)/(local?700:1000);
     if (t>=2.47 || scrollY || location.hash) return finish();
     ctx.globalAlpha=1;
     ctx.globalCompositeOperation='source-over';
@@ -176,6 +186,10 @@
     if (t<1.39) gather(t);
     else burst(t-1.39);
     frame=requestAnimationFrame(draw);
+  }
+  function draw(now){
+    if(finished)return;
+    try{render(now)}catch{finish()}
   }
   frame=requestAnimationFrame(draw);
 })();

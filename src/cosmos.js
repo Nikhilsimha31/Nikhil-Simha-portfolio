@@ -20,6 +20,8 @@
   function journey(){
     layoutDirty=false;
     // Read geometry together, before any transforms invalidate styles.
+    heroEnd=get('.intro').offsetHeight-h*.58;
+    canopy=get('.space-stage').offsetHeight;
     const skillsTop=system.getBoundingClientRect().top;
     const tops=work.map(el=>el.getBoundingClientRect().top);
     const photoTop=journal.getBoundingClientRect().top;
@@ -52,12 +54,71 @@
   function resize(){
     layoutDirty=true;
     w=innerWidth; h=innerHeight;
-    const ratio=Math.min(1.6,devicePixelRatio||1);
+    portrait=getComputedStyle(get('.intro')).getPropertyValue('--stacked').trim()==='1';
+    const compact=Math.min(w,h)<540;
+    const ratio=Math.min(compact?1.25:1.6,devicePixelRatio||1);
     density=pick(Math.round(w*h/2400),145,630);
-    canvas.width=w*ratio; canvas.height=h*ratio;
+    if(canvas.width!==Math.floor(w*ratio))canvas.width=w*ratio;
+    if(canvas.height!==Math.floor(h*ratio))canvas.height=h*ratio;
     ctx?.setTransform(ratio,0,0,ratio,0,0);
     all('.satellite').forEach(el=>el.style.setProperty('--radius',el.clientWidth/2+'px'));
     if(paused||!ctx) paint(performance.now());
+  }
+  // The two small star charts trace the initials N and S. A new point
+  // ignites as the light reaches it and the connecting line fades behind.
+  const charts=[
+    [[0,.95],[.05,.46],[.18,.02],[.55,.49],[.85,.92],[.91,.35],[1,0]],
+    [[1,.1],[.61,0],[.22,.12],[.12,.36],[.48,.49],[.83,.62],[.82,.89],[.38,1],[0,.84]]
+  ];
+  let canopy=0,heroEnd=0,portrait=false;
+  function traceSky(power){
+    if(scrollY>heroEnd || power>.96 || !heroEnd)return;
+    const fade=progress((heroEnd-scrollY)/(h*.4))*(1-power);
+    if(fade<=0)return;
+    const step=progress(scrollY/heroEnd);
+    const side=portrait?Math.min(w*.15,canopy*.18):Math.min(w*.102,h*.17);
+    ctx.save();
+    ctx.globalCompositeOperation='lighter';
+    for(const [index,chart] of charts.entries()){
+      const t=(elapsed/12+.25+index*.47)%1;
+      const head=t*(chart.length+4);
+      const x0=portrait?(index?w-side-14:14):(index?w-side-w*.035:w*.47);
+      const y0=portrait?(index?.50:.26)*canopy:(index?.24:.64)*h;
+      ctx.save();
+      ctx.translate(x0+px*9+Math.sin(elapsed*.25+index)*5,y0+py*10+Math.sin(step*tau)*side*.27);
+      ctx.rotate((index?.18:-.18)+.12*Math.sin(elapsed*.16)+step*.37);
+      const color=index?'#e6afff':'#94eaff';
+      ctx.strokeStyle=color;
+      ctx.lineWidth=.8;
+      for(let i=0;i<chart.length;i++){
+        const x=chart[i][0]*side,y=chart[i][1]*side;
+        const age=head-i;
+        const light=Math.exp(-age*age*4);
+        const opacity=progress(age+.3)*progress((chart.length+4-head)*.35);
+        if(i<chart.length-1 && age>0){
+          const next=chart[i+1],u=smooth(progress(age));
+          ctx.globalAlpha=fade*opacity*.5;
+          ctx.beginPath();ctx.moveTo(x,y);
+          ctx.lineTo(x+(next[0]*side-x)*u,y+(next[1]*side-y)*u);
+          ctx.stroke();
+        }
+        const r=1+1.6*light+.28*Math.cos(i+elapsed*2);
+        ctx.globalAlpha=fade*(.26+opacity*.68);
+        ctx.fillStyle=i%2===0?color:'#f2fdff';
+        ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fill();
+        if(light>.05){
+          const span=11*light;
+          ctx.globalAlpha=fade*light*.85;
+          ctx.fillRect(x-span,y-.38,span*2,.76);
+          ctx.fillRect(x-.38,y-span,.76,span*2);
+          const flare=ctx.createRadialGradient(x,y,0,x,y,18);
+          flare.addColorStop(0,color+'94');flare.addColorStop(1,color+'00');
+          ctx.fillStyle=flare;ctx.fillRect(x-18,y-18,36,36);
+        }
+      }
+      ctx.restore();
+    }
+    ctx.restore();
   }
   function shootingStar(){
     const x=w*(.36+random()*.68), y=h*(.03+random()*.38);
@@ -90,7 +151,20 @@
     ctx.translate(w/2+(transition.x-w/2)*travel,h/2+(transition.y-h/2)*travel);
     ctx.globalCompositeOperation='lighter';
     const diagonal=Math.hypot(w,h)*.53;
-    for(let i=0;i<580;i++){
+    // Tilted shock fronts expand toward the camera at different depths.
+    for(let ring=0;ring<9;ring++){
+      const u=(elapsed*.84+ring/9)%1;
+      const radius=diagonal*(.014+u*u);
+      ctx.globalAlpha=power*Math.sin(Math.PI*u)*.38;
+      ctx.strokeStyle=ring%3?'#a6f8ff':'#fface9';
+      ctx.lineWidth=.6+u*2;
+      const a=ring*.67+elapsed*1.15;
+      ctx.beginPath();
+      ctx.ellipse(0,0,radius,radius*(.67+.16*Math.sin(a)),a,a,a+tau*.78);
+      ctx.stroke();
+    }
+    const count=Math.min(w,h)<540?310:580;
+    for(let i=0;i<count;i++){
       const seed=stars[i];
       const u=(seed.phase/tau+elapsed*.9)%1;
       const r=diagonal*(.025+u**2.9);
@@ -163,6 +237,7 @@
         ctx.fillStyle=color;ctx.fillRect(sx,sy,size,size);
       }
     }
+    traceSky(Math.max(jump,thrust));
     if(!paused&&!transition)drawMeteors(dt);
     ctx.globalAlpha=1;
     if(!paused&&!document.hidden&&!document.querySelector("dialog[open]"))raf=requestAnimationFrame(paint);
@@ -179,6 +254,7 @@
     get('.stage').dispatchEvent(new Event('flight-end'));
     transition=null;
     canvas.classList.remove('jumping');
+    ctx?.clearRect(0,0,w,h);
   }
   function launch(destination='#experience',x=w/2,y=h/2){
     if(transition)return;

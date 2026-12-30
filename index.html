@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <style media="(prefers-reduced-motion: no-preference)">@view-transition{navigation:auto}</style>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nikhil Simha — Software Engineer</title>
   <meta name="description" content="Nikhil Simha, software engineer in Bengaluru. Explore my work in AI, data science and automation, from Deloitte HackSplosion to ClimateScope.">
@@ -14,23 +15,29 @@
   <link rel="preload" href="public/type/dm-sans-bold.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="public/horizon.webp" as="image">
   <link rel="preload" href="public/form0.webp" as="image">
-  <link rel="stylesheet" href="src/portfolio.css?v=20261229.6">
-  <link rel="stylesheet" href="src/astra.css?v=20261229.6">
-  <link rel="stylesheet" href="src/cosmos.css?v=20261229.6">
-  <link rel="stylesheet" href="src/explore.css?v=20261229.6">
-  <link rel="stylesheet" href="src/motion.css?v=20261229.6">
-  <script defer src="src/resume.js?v=20261229.6"></script>
-  <script defer src="src/retrieval.js?v=20261229.6"></script>
-  <script defer src="src/forms.js?v=20261229.6"></script>
-  <script defer src="src/worlds.js?v=20261229.6"></script>
-  <script defer src="src/planets.js?v=20261229.6"></script>
-  <script defer src="src/galaxies.js?v=20261229.6"></script>
-  <script defer src="src/cosmos.js?v=20261229.6"></script>
-  <script defer src="src/astra.js?v=20261229.6"></script>
-  <script defer src="src/portfolio.js?v=20261229.6"></script>
+  <link rel="stylesheet" href="src/portfolio.css?v=20261230.5">
+  <link rel="stylesheet" href="src/astra.css?v=20261230.4">
+  <link rel="stylesheet" href="src/cosmos.css?v=20261230.4">
+  <link rel="stylesheet" href="src/explore.css?v=20261230.4">
+  <link rel="stylesheet" href="src/motion.css?v=20261230.5">
+  <script defer src="src/opening.js?v=20261230.4"></script>
+  <script defer src="src/resume.js?v=20261230.4"></script>
+  <script defer src="src/retrieval.js?v=20261230.4"></script>
+  <script defer src="src/forms.js?v=20261230.4"></script>
+  <script defer src="src/worlds.js?v=20261230.4"></script>
+  <script defer src="src/planets.js?v=20261230.4"></script>
+  <script defer src="src/galaxies.js?v=20261230.4"></script>
+  <script defer src="src/cosmos.js?v=20261230.4"></script>
+  <script defer src="src/astra.js?v=20261230.4"></script>
+  <script defer src="src/portfolio.js?v=20261230.4"></script>
+  <link rel="stylesheet" href="src/ride.css?v=14">
+  <script defer src="src/attitude.js?v=14"></script>
+  <script defer src="src/sector.js?v=14"></script>
+  <script defer src="src/ride-model.js?v=14"></script>
+  <script defer src="src/spaceflight.js?v=14"></script>
+  <script defer src="src/arcade.js?v=14"></script>
 </head>
 <body id="top">
-  <script src="src/opening.js?v=20261229.6"></script>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="star" viewBox="0 0 32 32">
       <path fill="currentColor" stroke="none" d="M16 0C18 13 19 14 32 16C19 18 18 19 16 32C14 19 13 18 0 16C13 14 14 13 16 0Z"/>
@@ -80,6 +87,10 @@
           <p class="pitch">I build AI. <em>I test its limits.</em></p>
           <div class="actions">
             <a class="pill primary" href="#work">View my work <svg class="down"><use href="#arrow"/></svg></a>
+            <a class="pill ride-link" href="ride.html">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h8c4 0 5 3 6 11 .5 4-2.7 4.7-5 1l-1.5-2h-7L7 17c-2.3 3.7-5.5 3-5-1C3 8 4 5 8 5Z"/><path d="M6 10h4m-2-2v4m7-1h.2m2.5-2h.2" stroke-width="2"/></svg>
+              Ride Into My Space
+            </a>
             <a class="social" aria-label="Nikhil on GitHub" href="https://github.com/Nikhilsimha31" target="_blank" rel="noopener"><svg><use href="#git"/></svg></a>
             <a class="social" aria-label="Nikhil on LinkedIn" href="https://www.linkedin.com/in/nikhil-simha-obulasetty-b5119a2a3/" target="_blank" rel="noopener"><svg><use href="#in"/></svg></a>
           </div>
@@ -110,6 +121,15 @@
         </div>
       </div>
     </section>
+    <section id="arcade" aria-labelledby="game-title">
+      <div class="launch-sky" aria-hidden="true"></div>
+      <div class="wrap">
+        <p class="eyebrow">Interactive / Free flight</p>
+        <h2 id="game-title">Ride Into <br><em>My Space.</em></h2>
+        <p class="brief">Pick one of five ships. Bank left for projects or right for my story. Cut through asteroids with red lasers and land on a skill planet.</p>
+        <a class="ride-cta" href="ride.html">Start flying <svg><use href="#arrow"/></svg></a>
+      </div>
+    </section>
     <section class="chapter wrap" id="work">
       <p class="eyebrow">01 / Projects</p>
       <h2>Selected work<span>.</span></h2>
@@ -119,24 +139,27 @@
             <span class="cover routing" aria-hidden="true"></span>
             <span class="project-title">Smart Ticket Triage <svg><use href="#out"/></svg></span>
           </a>
-          <p>A six-stage AI pipeline sorts support tickets and flags uncertain decisions for human review.</p>
+          <p>My six-stage AI pipeline routes support tickets and sends uncertain cases to a person. Our team reached the Deloitte HackSplosion national top ten.</p>
           <small>Python · Flask · React · PostgreSQL</small>
+          <a class="flight-path" href="ride.html?planet=ai"><i aria-hidden="true"></i>Fly to AI &amp; ML <svg><use href="#arrow"/></svg></a>
         </article>
         <article>
           <a class="project-link" href="aarogya.html">
             <span class="cover pulse" aria-hidden="true"></span>
             <span class="project-title">Aarogya AI <svg><use href="#out"/></svg></span>
           </a>
-          <p>A prototype that uses symptom data to estimate risk across multiple diseases.</p>
+          <p>I connected symptom inputs to trained models through Flask APIs and tested the deployed prototype. Our team placed second runner-up at NOVATHON 2025.</p>
           <small>Scikit-learn · Flask · Docker</small>
+          <a class="flight-path" href="ride.html?planet=backend"><i aria-hidden="true"></i>Fly to Backend <svg><use href="#arrow"/></svg></a>
         </article>
         <article>
           <a class="project-link" href="climatescope.html">
             <span class="cover climate" aria-hidden="true"></span>
             <span class="project-title">ClimateScope <svg><use href="#out"/></svg></span>
           </a>
-          <p>Nine interactive views for exploring climate trends across more than 50 countries.</p>
+          <p>I checked the structure of climate records from more than 50 countries, then built nine interactive views to compare trends.</p>
           <small>Streamlit · Pandas · NumPy</small>
+          <a class="flight-path" href="ride.html?planet=data"><i aria-hidden="true"></i>Fly to Data <svg><use href="#arrow"/></svg></a>
         </article>
       </div>
       <div class="extra"><a href="https://mind-balance-ai.netlify.app/" target="_blank" rel="noopener">MindBalance AI demo <svg><use href="#out"/></svg></a><a href="https://github.com/Nikhilsimha31?tab=repositories" target="_blank" rel="noopener">Explore GitHub <svg><use href="#out"/></svg></a></div>
@@ -296,7 +319,7 @@
   </footer>
   <dialog id="world" aria-labelledby="world-title">
     <div class="world-shell">
-      <div class="world-sky" aria-hidden="true"><canvas class="world-system"></canvas><div class="world-disc"><canvas class="surface"></canvas></div></div>
+      <div class="world-sky" aria-hidden="true"><canvas class="world-system"></canvas><div class="world-disc"><canvas class="surface"></canvas><canvas class="dust"></canvas></div></div>
       <button class="circle close" aria-label="Return to skill orbit" autofocus><svg><use href="#cross"/></svg></button>
       <div class="world-story">
         <p class="eyebrow"></p>

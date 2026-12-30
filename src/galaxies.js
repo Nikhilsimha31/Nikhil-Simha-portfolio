@@ -90,8 +90,10 @@
     counter.textContent=String(i+1).padStart(2,'0')+' / '+String(count).padStart(2,'0');
   }
   function positions(){
-    const top=compact.matches && getComputedStyle(atlas).position==='sticky'
-      ? parseFloat(getComputedStyle(atlas).top)+atlas.offsetHeight : 74;
+    const bar=parseFloat(getComputedStyle(root).getPropertyValue('--bar'))||74;
+    const stacked=compact.matches && !(innerWidth>=550 && innerHeight<=560 && innerWidth>innerHeight);
+    const top=stacked && getComputedStyle(atlas).position==='sticky'
+      ? parseFloat(getComputedStyle(atlas).top)+atlas.offsetHeight : bar;
     const eye=(innerHeight+top)/2;
     return entries.map(entry=>{
       const rect=entry.getBoundingClientRect();

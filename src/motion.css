@@ -43,7 +43,7 @@
 .world-disc.rendered .surface{display:block}
 .world-disc.rendered:after{display:none}
 .world-disc.rendered{background:var(--hue);box-shadow:0 0 1px 1px var(--hue),0 0 20px color-mix(in srgb,var(--hue) 35%,transparent),0 0 100px color-mix(in srgb,var(--hue) 19%,transparent)}
-[data-world="1"] .world-disc:before{z-index:1;left:-17%;width:134%;height:19%;rotate:-24deg;box-sizing:border-box;border-width:2px;opacity:.8}
+.world-disc .dust{position:absolute;inset:-27.5%;width:155%;height:155%;pointer-events:none;z-index:1}
 .world-story{width:min(44vw,740px)}
 .world-shell .close{z-index:3;background-color:#070918aa;backdrop-filter:blur(10px)}
 .world-ask{white-space:nowrap}
@@ -122,4 +122,65 @@
   .aurora:not(.in-frame) g,.history:not(.in-frame) .rail canvas,.history:not(.in-frame) .rail i:before,
   .system:not(.in-frame) :is(.sun,.satellite b,[data-skill] i),.projects:not(.in-frame) :is(.cover svg,.cover path),
   body:has(dialog[open]) :is(.aurora g,.rail canvas,.cover svg,.cover path,.satellite b,[data-skill] i){animation-play-state:paused}
+}
+/* A slow animation frame can never leave a full-page black cover. */
+#ignition{animation:clear-ignition .32s 2.5s forwards}
+@keyframes clear-ignition{to{opacity:0;visibility:hidden}}
+#ignition.local{position:absolute;z-index:4}
+@media(min-width:550px) and (orientation:landscape){
+  #ignition.local{left:50%;width:50%;mask-image:linear-gradient(90deg,transparent,#000 12%)}
+}
+.local-arrival.arriving :is(.bar,.intro-text>*,.lower,.stage,.horizon){animation:none}
+@media(max-width:549px){
+  .world-story h2{font-size:clamp(29px,8.3vw,40px)}
+  .world-shell{padding-bottom:max(24px,env(safe-area-inset-bottom))}
+}
+@media(max-height:510px) and (min-width:550px){
+  .world-shell{padding:16px 5%;align-items:center}
+  .world-sky{position:fixed;height:100dvh;width:38%}
+  .world-disc{width:min(66%,52svh)}
+  .world-story{width:56vw}
+  .world-shell .close{top:8px;right:10px}
+  .world-story h2{font-size:clamp(26px,4.5vw,35px);margin-block:5px 12px}
+  .world-story .skill-tags{gap:6px;margin-top:10px}
+  .world-story .skill-tags button{font-size:13px;padding:5px 10px}
+  .field-note{margin-top:12px;padding-top:10px}
+  .field-note p{font-size:15px;margin:6px 0}
+  .field-note h3{font-size:22px}
+  .world-nav{margin-top:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .open nav a{animation:nav-arrival .42s var(--ease) backwards}
+  .open nav a:nth-child(2){animation-delay:.045s}
+  .open nav a:nth-child(3){animation-delay:.09s}
+  .open nav a:nth-child(4){animation-delay:.135s}
+  .open nav a:nth-child(5){animation-delay:.18s}
+  .open nav a:nth-child(6){animation-delay:.225s}
+  @keyframes nav-arrival{from{translate:-14px 0;opacity:.2}}
+  .field-note{position:relative}
+  .field-note:before{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;background:linear-gradient(90deg,var(--hue),transparent);transform-origin:left;animation:scan-edge .85s var(--ease)}
+  @keyframes scan-edge{from{scale:0 1}}
+}
+
+@media(prefers-reduced-motion:no-preference){
+  /* Follow the active milestone with a sweep of its own galaxy color. */
+  .events article.active h3{animation:log-title .64s var(--ease) backwards}
+  .events article.active h4{animation:log-title .64s .055s var(--ease) backwards}
+  .events article.active .year{background-size:190% 100%;animation:year-light 1.25s var(--ease)}
+  @keyframes year-light{from{background-position:100% 0}to{background-position:0 0}}
+  @keyframes log-title{from{opacity:.4;translate:0 12px}}
+  .chapter:has(.enter):before{transform-origin:left;animation:trace-line 1.3s var(--ease) both}
+  @keyframes trace-line{0%{scale:.08 1}55%{scale:2.5 1}100%{scale:1 1}}
+  .flight-path i:after{content:"";position:absolute;inset:-5px;border-radius:50%;border-top:2px solid var(--planet);opacity:0}
+  .flight-path:is(:hover,:focus-visible) i:after{animation:slingshot .88s var(--ease)}
+  @keyframes slingshot{0%{rotate:-110deg;scale:.7}40%{opacity:1}100%{rotate:245deg;scale:1.55;opacity:0}}
+  @supports (animation-timeline:view()) and (animation-range:entry 0% entry 100%){
+    #arcade{view-timeline-name:--flyby}
+    #arcade .launch-sky{animation:into-flight linear both;animation-timeline:--flyby;animation-range:entry 0% entry 68%}
+    @keyframes into-flight{from{clip-path:ellipse(19% 16% at 73% 60%)}to{clip-path:ellipse(125% 116% at 55% 50%)}}
+    #arcade .brief,#arcade .ride-cta{animation:lift-copy linear both;animation-timeline:--flyby;animation-range:entry 25% entry 75%}
+    @keyframes lift-copy{from{opacity:.38;translate:0 14px}}
+    #contact .aurora{animation:ribbon-rise linear both;animation-timeline:view();animation-range:entry 0% entry 98%}
+    @keyframes ribbon-rise{from{translate:0 20%;scale:.82;opacity:.15}}
+  }
 }
